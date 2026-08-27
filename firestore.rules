@@ -1,0 +1,67 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasProfile() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    // Replace this body with membership checks when feeds become couple-specific.
+    function canAccessFeed(feedId) {
+      return hasProfile() && feedId == 'shared';
+    }
+
+    function validText(text) {
+      return text is string && text.size() > 0 && text.size() <= 2000;
+    }
+
+    function validNewMessage() {
+      return request.resource.data.keys().hasOnly([
+          'feedId', 'authorId', 'text', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.feedId is string
+        && request.resource.data.authorId == request.auth.uid
+        && validText(request.resource.data.text)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == null
+        && canAccessFeed(request.resource.data.feedId);
+    }
+
+    function validMessageUpdate() {
+      return resource.data.authorId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'text', 'updatedAt'
+        ])
+        && validText(request.resource.data.text)
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.authorId == resource.data.authorId
+        && request.resource.data.feedId == resource.data.feedId
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    match /users/{userId} {
+      allow read: if hasProfile();
+      allow create, update, delete: if false;
+    }
+
+    match /messages/{messageId} {
+      allow read: if canAccessFeed(resource.data.feedId);
+      allow create: if signedIn() && validNewMessage();
+      allow update: if hasProfile()
+        && canAccessFeed(resource.data.feedId)
+        && validMessageUpdate();
+      allow delete: if hasProfile()
+        && canAccessFeed(resource.data.feedId)
+        && resource.data.authorId == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

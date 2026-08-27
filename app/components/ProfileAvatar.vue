@@ -1,0 +1,26 @@
+<script setup lang="ts">
+import { getInitials } from '~/utils/profile'
+
+const props = withDefaults(defineProps<{
+  name: string
+  photoUrl?: string | null
+  size?: 'small' | 'medium'
+}>(), {
+  photoUrl: null,
+  size: 'medium'
+})
+
+const { t } = useI18n()
+</script>
+
+<template>
+  <span class="profile-avatar" :class="`profile-avatar--${props.size}`">
+    <img
+      v-if="props.photoUrl"
+      :src="props.photoUrl"
+      :alt="t('a11y.profilePhoto', { name: props.name })"
+      referrerpolicy="no-referrer"
+    >
+    <span v-else aria-hidden="true">{{ getInitials(props.name) }}</span>
+  </span>
+</template>
