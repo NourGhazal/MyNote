@@ -499,7 +499,7 @@ p {
 
 .composer-card {
   position: relative;
-  padding: clamp(1.25rem, 4vw, 2.25rem);
+  padding: clamp(1rem, 3vw, 1.5rem);
   border: 1px solid var(--line);
   border-radius: 1.75rem 1.75rem 0.55rem 1.75rem;
   background: rgba(255, 253, 249, 0.92);
@@ -515,12 +515,12 @@ p {
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  margin-block-end: 1.4rem;
+  margin-block-end: 1rem;
 }
 
 .composer-card h1 {
   margin: 0;
-  font-size: clamp(1.55rem, 4vw, 2.15rem);
+  font-size: clamp(1.25rem, 3vw, 1.65rem);
 }
 
 .composer-card__seal {
@@ -560,7 +560,7 @@ p {
 }
 
 .feed-section {
-  padding-block-start: clamp(4rem, 8vw, 6.5rem);
+  padding-block-start: clamp(2.5rem, 6vw, 4rem);
 }
 
 .feed-heading {

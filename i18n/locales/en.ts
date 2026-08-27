@@ -33,7 +33,7 @@ export const en = {
     title: 'Welcome back',
     intro: 'Sign in to leave a note for someone dear.',
     email: 'Email address',
-    emailPlaceholder: 'you@example.com',
+    emailPlaceholder: "you{'@'}example.com",
     password: 'Password',
     passwordPlaceholder: 'Enter your password',
     submit: 'Open our notes',

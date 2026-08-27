@@ -38,16 +38,16 @@ Firebase web configuration is intentionally public and is not an authorization b
 2. Open **Authentication > Sign-in method** and enable **Email/Password**.
 3. Open **Authentication > Users > Add user** to manually create each account. There is deliberately no signup UI.
 4. Copy the created user's UID.
-5. In Firestore, manually create `users/{uid}` with this shape:
+5. In Firestore, manually create `Users/{uid}` with this shape:
 
 ```json
 {
-  "displayName": "Fatma",
+  "userName": "Fatma",
   "photoURL": "https://example.com/photo.jpg"
 }
 ```
 
-`photoURL` is optional and may be omitted. A non-empty `displayName` is required. Users without a matching document are authenticated but blocked from application data and shown a localized provisioning message. Client writes to profile documents are denied, so profiles must be managed through Firebase Console or trusted administrative tooling outside this application.
+`photoURL` is optional and may be omitted. A non-empty `userName` is required. Users without a matching document are authenticated but blocked from application data and shown a localized provisioning message. Client writes to profile documents are denied, so profiles must be managed through Firebase Console or trusted administrative tooling outside this application.
 
 Create the Firestore database, then deploy its rules and indexes:
 
@@ -61,24 +61,23 @@ The runtime feed ID must match `canAccessFeed()` in `firestore.rules`. The defau
 
 ## Data Model
 
-### `users/{uid}`
+### `Users/{uid}`
 
 | Field | Type | Required |
 | --- | --- | --- |
-| `displayName` | string | yes |
+| `userName` | string | yes |
 | `photoURL` | string | no |
 
-### `messages/{messageId}`
+### `Feeds/{feedId}/Messages/{messageId}`
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `feedId` | string | currently `shared` |
 | `authorId` | string | immutable authenticated UID |
 | `text` | string | trimmed, 1 to 2,000 characters |
 | `createdAt` | timestamp | server timestamp, immutable |
 | `updatedAt` | timestamp or null | server timestamp after editing |
 
-The first page queries the newest 20 documents by `feedId` and descending `createdAt`. Older pages use a Firestore document cursor with `startAfter`; duplicate IDs are removed while appending.
+The first page queries the newest 20 documents in the feed's `Messages` subcollection by descending `createdAt`. Older pages use a Firestore document cursor with `startAfter`; duplicate IDs are removed while appending.
 
 ## Feed Authorization
 

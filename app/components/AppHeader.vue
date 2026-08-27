@@ -21,15 +21,15 @@ async function logout(): Promise<void> {
   <header class="app-header">
     <div class="app-header__inner">
       <NuxtLink to="/" class="brand brand--header" :aria-label="t('brand.name')">
-        <span class="brand__mark" aria-hidden="true">♥</span>
+        <UIcon name="i-lucide-heart" class="brand__mark" aria-hidden="true" />
         <span>{{ t('brand.name') }}</span>
       </NuxtLink>
 
       <nav class="app-header__actions" :aria-label="t('a11y.mainNavigation')">
         <LanguageSelector />
         <div class="profile-chip">
-          <ProfileAvatar :name="profile.displayName" :photo-url="profile.photoURL" size="small" />
-          <span class="profile-chip__name">{{ profile.displayName }}</span>
+          <ProfileAvatar :name="profile.userName" :photo-url="profile.photoURL" size="small" />
+          <span class="profile-chip__name">{{ profile.userName }}</span>
         </div>
         <UButton
           color="neutral"

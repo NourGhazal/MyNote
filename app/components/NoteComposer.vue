@@ -41,7 +41,7 @@ defineExpose({ clear })
       <UTextarea
         id="note-text"
         v-model="text"
-        :rows="5"
+        :rows="3"
         autoresize
         :maxlength="MESSAGE_MAX_LENGTH + 1"
         :placeholder="t('composer.placeholder')"

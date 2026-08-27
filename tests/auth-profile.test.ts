@@ -19,8 +19,8 @@ describe('profile gating', () => {
   it('requires a matching profile with a non-empty display name', () => {
     expect(hasUsableProfile(undefined)).toBe(false)
     expect(hasUsableProfile({})).toBe(false)
-    expect(hasUsableProfile({ displayName: '   ' })).toBe(false)
-    expect(hasUsableProfile({ displayName: 'Fatma', photoURL: 42 })).toBe(false)
-    expect(hasUsableProfile({ displayName: 'Fatma', photoURL: null })).toBe(true)
+    expect(hasUsableProfile({ userName: '   ' })).toBe(false)
+    expect(hasUsableProfile({ userName: 'Fatma', photoURL: 42 })).toBe(false)
+    expect(hasUsableProfile({ userName: 'Fatma', photoURL: null })).toBe(true)
   })
 })

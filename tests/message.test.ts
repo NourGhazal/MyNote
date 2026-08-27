@@ -11,7 +11,6 @@ import {
 function message(id: string, authorId = 'alice'): MessageRecord {
   return {
     id,
-    feedId: 'shared',
     authorId,
     text: `note ${id}`,
     createdAt: null,

@@ -6,12 +6,11 @@ import type { MessageRecord } from '~/types/models'
 function message(authorId: string): MessageRecord {
   return {
     id: 'note-1',
-    feedId: 'shared',
     authorId,
     text: 'رسالة mixed with English',
     createdAt: null,
     updatedAt: null,
-    author: { uid: authorId, displayName: 'Fatma Nour', photoURL: null }
+    author: { uid: authorId, userName: 'Fatma Nour', photoURL: null }
   }
 }
 

@@ -28,8 +28,8 @@ describeWithEmulator('Firestore security rules', () => {
 
     await environment.withSecurityRulesDisabled(async (context) => {
       const db = context.firestore()
-      await setDoc(doc(db, 'users/alice'), { displayName: 'Alice' })
-      await setDoc(doc(db, 'users/bob'), { displayName: 'Bob' })
+      await setDoc(doc(db, 'Users/alice'), { userName: 'Alice' })
+      await setDoc(doc(db, 'Users/bob'), { userName: 'Bob' })
     })
   })
 
@@ -37,42 +37,42 @@ describeWithEmulator('Firestore security rules', () => {
     await environment?.cleanup()
   })
 
-  it('requires authentication and a valid profile for reads', async () => {
+  it('allows users to check their own profile and requires a profile for other reads', async () => {
     const anonymous = environment.unauthenticatedContext().firestore()
     const missingProfile = environment.authenticatedContext('nobody').firestore()
     const alice = environment.authenticatedContext('alice').firestore()
 
-    await assertFails(getDoc(doc(anonymous, 'users/alice')))
-    await assertFails(getDoc(doc(missingProfile, 'users/alice')))
-    await assertSucceeds(getDoc(doc(alice, 'users/alice')))
+    await assertFails(getDoc(doc(anonymous, 'Users/alice')))
+    await assertSucceeds(getDoc(doc(missingProfile, 'Users/nobody')))
+    await assertFails(getDoc(doc(missingProfile, 'Users/alice')))
+    await assertSucceeds(getDoc(doc(alice, 'Users/alice')))
   })
 
   it('accepts only valid shared-feed messages authored by the caller', async () => {
     const alice = environment.authenticatedContext('alice').firestore()
     const valid = {
-      feedId: 'shared',
       authorId: 'alice',
       text: 'A note',
       createdAt: serverTimestamp(),
       updatedAt: null
     }
 
-    await assertSucceeds(setDoc(doc(alice, 'messages/valid'), valid))
-    await assertFails(setDoc(doc(alice, 'messages/forged'), { ...valid, authorId: 'bob' }))
-    await assertFails(setDoc(doc(alice, 'messages/wrong-feed'), { ...valid, feedId: 'private' }))
-    await assertFails(setDoc(doc(alice, 'messages/empty'), { ...valid, text: '' }))
-    await assertFails(setDoc(doc(alice, 'messages/oversized'), { ...valid, text: 'a'.repeat(2001) }))
+    await assertSucceeds(setDoc(doc(alice, 'Feeds/shared/Messages/valid'), valid))
+    await assertFails(setDoc(doc(alice, 'Feeds/shared/Messages/forged'), { ...valid, authorId: 'bob' }))
+    await assertFails(setDoc(doc(alice, 'Feeds/private/Messages/wrong-feed'), valid))
+    await assertFails(setDoc(doc(alice, 'Feeds/shared/Messages/empty'), { ...valid, text: '' }))
+    await assertFails(setDoc(doc(alice, 'Feeds/shared/Messages/oversized'), { ...valid, text: 'a'.repeat(2001) }))
   })
 
   it('allows only the author to edit or delete and protects immutable fields', async () => {
     const alice = environment.authenticatedContext('alice').firestore()
     const bob = environment.authenticatedContext('bob').firestore()
-    const reference = doc(alice, 'messages/valid')
+    const reference = doc(alice, 'Feeds/shared/Messages/valid')
 
     await assertSucceeds(updateDoc(reference, { text: 'Updated', updatedAt: serverTimestamp() }))
-    await assertFails(updateDoc(doc(bob, 'messages/valid'), { text: 'Stolen', updatedAt: serverTimestamp() }))
-    await assertFails(updateDoc(reference, { feedId: 'private', updatedAt: serverTimestamp() }))
-    await assertFails(deleteDoc(doc(bob, 'messages/valid')))
+    await assertFails(updateDoc(doc(bob, 'Feeds/shared/Messages/valid'), { text: 'Stolen', updatedAt: serverTimestamp() }))
+    await assertFails(updateDoc(reference, { authorId: 'bob', updatedAt: serverTimestamp() }))
+    await assertFails(deleteDoc(doc(bob, 'Feeds/shared/Messages/valid')))
     await assertSucceeds(deleteDoc(reference))
   })
 })

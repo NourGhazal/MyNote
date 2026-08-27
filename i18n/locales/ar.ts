@@ -36,7 +36,7 @@ export const ar = {
     title: 'يا مرحبًا بعودتك',
     intro: 'سجّل الدخول واترك كلمة جميلة لمن تحب.',
     email: 'البريد الإلكتروني',
-    emailPlaceholder: 'you@example.com',
+    emailPlaceholder: "you{'@'}example.com",
     password: 'كلمة المرور',
     passwordPlaceholder: 'أدخل كلمة المرور',
     submit: 'افتح رسائلنا',

@@ -2,13 +2,12 @@ import type { DocumentSnapshot, Timestamp } from 'firebase/firestore'
 
 export interface UserProfile {
   uid: string
-  displayName: string
+  userName: string
   photoURL: string | null
 }
 
 export interface MessageRecord {
   id: string
-  feedId: string
   authorId: string
   text: string
   createdAt: Timestamp | null
@@ -31,6 +30,7 @@ export interface CreateMessageInput {
 }
 
 export interface UpdateMessageInput {
+  feedId: string
   messageId: string
   text: string
 }

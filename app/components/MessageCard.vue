@@ -15,7 +15,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const { formatDate } = useLocalizedDate()
 const owned = computed(() => isMessageOwner(props.message, props.currentUserId))
-const authorName = computed(() => props.message.author?.displayName ?? '')
+const authorName = computed(() => props.message.author?.userName ?? '')
 const dateText = computed(() => props.message.createdAt ? formatDate(props.message.createdAt.toDate()) : t('message.unknownDate'))
 </script>
 

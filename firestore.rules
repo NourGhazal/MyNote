@@ -8,28 +8,27 @@ service cloud.firestore {
 
     function hasProfile() {
       return signedIn()
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+        && exists(/databases/$(database)/documents/Users/$(request.auth.uid));
     }
 
     // Replace this body with membership checks when feeds become couple-specific.
     function canAccessFeed(feedId) {
-      return hasProfile() && feedId == 'shared';
+      return hasProfile() && feedId == '1f1a2560-59bf-64b0-b560-2d91472cadaf';
     }
 
     function validText(text) {
       return text is string && text.size() > 0 && text.size() <= 2000;
     }
 
-    function validNewMessage() {
+    function validNewMessage(feedId) {
       return request.resource.data.keys().hasOnly([
-          'feedId', 'authorId', 'text', 'createdAt', 'updatedAt'
+          'authorId', 'text', 'createdAt', 'updatedAt'
         ])
-        && request.resource.data.feedId is string
         && request.resource.data.authorId == request.auth.uid
         && validText(request.resource.data.text)
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == null
-        && canAccessFeed(request.resource.data.feedId);
+        && canAccessFeed(feedId);
     }
 
     function validMessageUpdate() {
@@ -40,23 +39,23 @@ service cloud.firestore {
         && validText(request.resource.data.text)
         && request.resource.data.updatedAt == request.time
         && request.resource.data.authorId == resource.data.authorId
-        && request.resource.data.feedId == resource.data.feedId
         && request.resource.data.createdAt == resource.data.createdAt;
     }
 
-    match /users/{userId} {
-      allow read: if hasProfile();
+    match /Users/{userId} {
+      allow read: if signedIn()
+        && (userId == request.auth.uid || hasProfile());
       allow create, update, delete: if false;
     }
 
-    match /messages/{messageId} {
-      allow read: if canAccessFeed(resource.data.feedId);
-      allow create: if signedIn() && validNewMessage();
+    match /Feeds/{feedId}/Messages/{messageId} {
+      allow read: if canAccessFeed(feedId);
+      allow create: if signedIn() && validNewMessage(feedId);
       allow update: if hasProfile()
-        && canAccessFeed(resource.data.feedId)
+        && canAccessFeed(feedId)
         && validMessageUpdate();
       allow delete: if hasProfile()
-        && canAccessFeed(resource.data.feedId)
+        && canAccessFeed(feedId)
         && resource.data.authorId == request.auth.uid;
     }
 

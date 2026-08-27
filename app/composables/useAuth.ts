@@ -22,13 +22,13 @@ export function useAuth() {
 
   async function loadProfile(uid: string): Promise<UserProfile | null> {
     if (!$firebase.db) return null
-    const snapshot = await getDoc(doc($firebase.db, 'users', uid))
+    const snapshot = await getDoc(doc($firebase.db, 'Users', uid))
     if (!snapshot.exists() || !hasUsableProfile(snapshot.data())) return null
 
     const data = snapshot.data()
     return {
       uid,
-      displayName: data.displayName.trim(),
+      userName: data.userName.trim(),
       photoURL: data.photoURL?.trim() || null
     }
   }

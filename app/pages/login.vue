@@ -42,7 +42,7 @@ async function submit(): Promise<void> {
     <div class="login-page__texture" aria-hidden="true" />
     <header class="login-topbar">
       <div class="brand">
-        <span class="brand__mark" aria-hidden="true">♥</span>
+        <UIcon name="i-lucide-heart" class="brand__mark" aria-hidden="true" />
         <span>{{ t('brand.name') }}</span>
       </div>
       <LanguageSelector />

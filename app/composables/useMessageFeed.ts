@@ -49,12 +49,12 @@ export function useMessageFeed() {
   }
 
   async function update(messageId: string, text: string): Promise<void> {
-    const updated = await repository.updateMessage({ messageId, text })
+    const updated = await repository.updateMessage({ feedId: feedId.value, messageId, text })
     messages.value = messages.value.map(message => message.id === messageId ? updated : message)
   }
 
   async function remove(messageId: string): Promise<void> {
-    await repository.deleteMessage(messageId)
+    await repository.deleteMessage(feedId.value, messageId)
     messages.value = messages.value.filter(message => message.id !== messageId)
   }
 
