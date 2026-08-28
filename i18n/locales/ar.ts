@@ -61,6 +61,14 @@ export const ar = {
     greeting: 'أهلًا، {name}',
     feed: 'رسائلنا'
   },
+  avatar: {
+    open: 'تغيير الصورة الشخصية',
+    choose: 'اختر صورة شخصية',
+    success: 'تم تحديث صورتك الشخصية.',
+    typeError: 'اختر صورة بصيغة JPEG أو PNG أو WebP أو GIF.',
+    sizeError: 'اختر صورة أصغر من 5 ميجابايت.',
+    uploadError: 'تعذّر تحديث صورتك الشخصية.'
+  },
   composer: {
     title: 'اترك رسالة صغيرة',
     hint: 'اكتب ما تحب أن يجده هنا.',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { decideAuthRoute } from '~/utils/auth-routing'
-import { hasUsableProfile } from '~/utils/profile'
+import { AVATAR_MAX_BYTES, hasUsableProfile, validateAvatarFile } from '~/utils/profile'
 
 describe('authentication route decisions', () => {
   it('protects every route except login', () => {
@@ -22,5 +22,11 @@ describe('profile gating', () => {
     expect(hasUsableProfile({ userName: '   ' })).toBe(false)
     expect(hasUsableProfile({ userName: 'Fatma', photoURL: 42 })).toBe(false)
     expect(hasUsableProfile({ userName: 'Fatma', photoURL: null })).toBe(true)
+  })
+
+  it('accepts only supported avatar images up to 5 MB', () => {
+    expect(validateAvatarFile({ type: 'image/jpeg', size: AVATAR_MAX_BYTES })).toBeNull()
+    expect(validateAvatarFile({ type: 'image/svg+xml', size: 100 })).toBe('type')
+    expect(validateAvatarFile({ type: 'image/png', size: AVATAR_MAX_BYTES + 1 })).toBe('size')
   })
 })

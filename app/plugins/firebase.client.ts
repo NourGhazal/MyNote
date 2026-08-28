@@ -1,6 +1,7 @@
 import { getApp, getApps, initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
+import { getStorage } from 'firebase/storage'
 import type { FirebaseServices } from '~/types/firebase'
 
 const dummyPattern = /^(dummy|0{6,}|1:0{6,})/i
@@ -27,6 +28,7 @@ export default defineNuxtPlugin(() => {
       app: null,
       auth: null,
       db: null,
+      storage: null,
       configurationError
     }
 
@@ -43,6 +45,7 @@ export default defineNuxtPlugin(() => {
     app,
     auth: getAuth(app),
     db: getFirestore(app),
+    storage: getStorage(app),
     configurationError: null
   }
 

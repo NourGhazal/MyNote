@@ -20,6 +20,15 @@ service cloud.firestore {
       return text is string && text.size() > 0 && text.size() <= 2000;
     }
 
+    function validProfilePhotoUpdate(userId) {
+      return signedIn()
+        && userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photoURL'])
+        && request.resource.data.photoURL is string
+        && request.resource.data.photoURL.size() > 0
+        && request.resource.data.photoURL.size() <= 2048;
+    }
+
     function validNewMessage(feedId) {
       return request.resource.data.keys().hasOnly([
           'authorId', 'text', 'createdAt', 'updatedAt'
@@ -45,7 +54,8 @@ service cloud.firestore {
     match /Users/{userId} {
       allow read: if signedIn()
         && (userId == request.auth.uid || hasProfile());
-      allow create, update, delete: if false;
+      allow update: if validProfilePhotoUpdate(userId);
+      allow create, delete: if false;
     }
 
     match /Feeds/{feedId}/Messages/{messageId} {

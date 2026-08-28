@@ -58,6 +58,14 @@ export const en = {
     greeting: 'Welcome, {name}',
     feed: 'Our notes'
   },
+  avatar: {
+    open: 'Change profile photo',
+    choose: 'Choose a profile photo',
+    success: 'Your profile photo was updated.',
+    typeError: 'Choose a JPEG, PNG, WebP, or GIF image.',
+    sizeError: 'Choose an image smaller than 5 MB.',
+    uploadError: 'Your profile photo could not be updated.'
+  },
   composer: {
     title: 'Leave a little note',
     hint: 'Write what you want them to find here.',

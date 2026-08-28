@@ -48,6 +48,15 @@ describeWithEmulator('Firestore security rules', () => {
     await assertSucceeds(getDoc(doc(alice, 'Users/alice')))
   })
 
+  it('allows users to update only their own photo URL', async () => {
+    const alice = environment.authenticatedContext('alice').firestore()
+    const bob = environment.authenticatedContext('bob').firestore()
+
+    await assertSucceeds(updateDoc(doc(alice, 'Users/alice'), { photoURL: 'https://example.com/alice.jpg' }))
+    await assertFails(updateDoc(doc(alice, 'Users/alice'), { userName: 'Someone else' }))
+    await assertFails(updateDoc(doc(bob, 'Users/alice'), { photoURL: 'https://example.com/bob.jpg' }))
+  })
+
   it('accepts only valid shared-feed messages authored by the caller', async () => {
     const alice = environment.authenticatedContext('alice').firestore()
     const valid = {

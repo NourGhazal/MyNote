@@ -11,3 +11,10 @@ export function hasUsableProfile(value: unknown): value is { userName: string, p
     && candidate.userName.trim().length > 0
     && (candidate.photoURL === undefined || candidate.photoURL === null || typeof candidate.photoURL === 'string')
 }
+
+export const AVATAR_MAX_BYTES = 5 * 1024 * 1024
+
+export function validateAvatarFile(file: Pick<File, 'size' | 'type'>): 'type' | 'size' | null {
+  if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) return 'type'
+  return file.size > AVATAR_MAX_BYTES ? 'size' : null
+}

@@ -1,11 +1,38 @@
 <script setup lang="ts">
 import type { UserProfile } from '~/types/models'
+import { validateAvatarFile } from '~/utils/profile'
 
 defineProps<{ profile: UserProfile }>()
 
 const { t } = useI18n()
 const auth = useAuth()
+const toast = useToast()
 const loggingOut = ref(false)
+const uploadingAvatar = ref(false)
+const avatarInput = useTemplateRef<HTMLInputElement>('avatarInput')
+
+async function uploadAvatar(event: Event): Promise<void> {
+  const input = event.currentTarget as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+
+  const validationError = validateAvatarFile(file)
+  if (validationError) {
+    toast.add({ title: t(`avatar.${validationError}Error`), color: 'error' })
+    return
+  }
+
+  uploadingAvatar.value = true
+  try {
+    await auth.updateAvatar(file)
+    toast.add({ title: t('avatar.success'), color: 'success' })
+  } catch {
+    toast.add({ title: t('avatar.uploadError'), color: 'error' })
+  } finally {
+    uploadingAvatar.value = false
+  }
+}
 
 async function logout(): Promise<void> {
   loggingOut.value = true
@@ -28,7 +55,26 @@ async function logout(): Promise<void> {
       <nav class="app-header__actions" :aria-label="t('a11y.mainNavigation')">
         <LanguageSelector />
         <div class="profile-chip">
-          <ProfileAvatar :name="profile.userName" :photo-url="profile.photoURL" size="small" />
+          <button
+            type="button"
+            class="avatar-upload"
+            :class="{ 'avatar-upload--busy': uploadingAvatar }"
+            :disabled="uploadingAvatar"
+            :aria-label="t('avatar.open')"
+            @click="avatarInput?.click()"
+          >
+            <ProfileAvatar :name="profile.userName" :photo-url="profile.photoURL" size="small" />
+            <UIcon v-if="uploadingAvatar" name="i-lucide-loader-circle" class="avatar-upload__spinner" aria-hidden="true" />
+          </button>
+          <input
+            ref="avatarInput"
+            class="sr-only"
+            type="file"
+            tabindex="-1"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            :aria-label="t('avatar.choose')"
+            @change="uploadAvatar"
+          >
           <span class="profile-chip__name">{{ profile.userName }}</span>
         </div>
         <UButton

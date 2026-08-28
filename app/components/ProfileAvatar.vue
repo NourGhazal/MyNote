@@ -4,7 +4,7 @@ import { getInitials } from '~/utils/profile'
 const props = withDefaults(defineProps<{
   name: string
   photoUrl?: string | null
-  size?: 'small' | 'medium'
+  size?: 'small' | 'medium' | 'big'
 }>(), {
   photoUrl: null,
   size: 'medium'

@@ -1,6 +1,7 @@
 import { FirebaseError } from 'firebase/app'
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth'
-import { doc, getDoc } from 'firebase/firestore'
+import { doc, getDoc, updateDoc } from 'firebase/firestore'
+import { getDownloadURL, ref as storageRef, uploadBytes } from 'firebase/storage'
 import type { AuthState, UserProfile } from '~/types/models'
 import { clearHeartSession, markHeartPending } from '~/utils/heart-session'
 import { hasUsableProfile } from '~/utils/profile'
@@ -119,6 +120,21 @@ export function useAuth() {
     }
   }
 
+  async function updateAvatar(file: File): Promise<void> {
+    const uid = state.value.userId
+    if (!uid || !$firebase.db || !$firebase.storage) throw new Error($firebase.configurationError ?? 'Firebase is unavailable')
+
+    const reference = storageRef($firebase.storage, `users/avatars/${uid}`)
+    await uploadBytes(reference, file, { contentType: file.type, cacheControl: 'no-cache' })
+    const downloadURL = await getDownloadURL(reference)
+    const photoURL = `${downloadURL}${downloadURL.includes('?') ? '&' : '?'}v=${Date.now()}`
+    await updateDoc(doc($firebase.db, 'Users', uid), { photoURL })
+
+    if (state.value.userId === uid && state.value.profile) {
+      state.value.profile = { ...state.value.profile, photoURL }
+    }
+  }
+
   function authErrorCode(error: unknown): string | null {
     return error instanceof FirebaseError ? error.code : null
   }
@@ -129,6 +145,7 @@ export function useAuth() {
     login,
     logout,
     retryProfile,
+    updateAvatar,
     authErrorCode
   }
 }

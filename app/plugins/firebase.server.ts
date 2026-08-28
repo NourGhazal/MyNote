@@ -4,6 +4,7 @@ export default defineNuxtPlugin(() => ({
       app: null,
       auth: null,
       db: null,
+      storage: null,
       configurationError: null
     }
   }

@@ -13,9 +13,11 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const auth = useAuth()
 const { formatDate } = useLocalizedDate()
 const owned = computed(() => isMessageOwner(props.message, props.currentUserId))
-const authorName = computed(() => props.message.author?.userName ?? '')
+const author = computed(() => owned.value ? auth.state.value.profile ?? props.message.author : props.message.author)
+const authorName = computed(() => author.value?.userName ?? '')
 const dateText = computed(() => props.message.createdAt ? formatDate(props.message.createdAt.toDate()) : t('message.unknownDate'))
 </script>
 
@@ -25,17 +27,17 @@ const dateText = computed(() => props.message.createdAt ? formatDate(props.messa
       <header class="message-card__header">
         <ProfileAvatar
           :name="authorName || '—'"
-          :photo-url="message.author?.photoURL"
-          size="small"
+          :photo-url="author?.photoURL"
+          size="big"
         />
         <div class="message-card__identity">
-          <strong>{{ authorName }}</strong>
+          <h1 class="text-black text-xl">{{ authorName }}</h1>
           <time :datetime="message.createdAt?.toDate().toISOString()">{{ dateText }}</time>
         </div>
 
         <div v-if="owned" class="message-card__actions" :aria-label="t('a11y.messageActions')">
           <UButton
-            color="neutral"
+           class="text-black"
             variant="ghost"
             size="sm"
             icon="i-lucide-pencil"
@@ -53,7 +55,7 @@ const dateText = computed(() => props.message.createdAt ? formatDate(props.messa
         </div>
       </header>
 
-      <p class="message-card__text" dir="auto">{{ message.text }}</p>
+      <p class="message-card__text text-xl" dir="auto">{{ message.text }}</p>
       <p v-if="message.updatedAt" class="message-card__edited">{{ t('message.edited') }}</p>
     </div>
   </article>
