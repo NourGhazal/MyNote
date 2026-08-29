@@ -75,10 +75,10 @@ async function logout(): Promise<void> {
             :aria-label="t('avatar.choose')"
             @change="uploadAvatar"
           >
-          <span class="profile-chip__name">{{ profile.userName }}</span>
+          <span class="profile-chip__name brand">{{ profile.userName }}</span>
         </div>
         <UButton
-          color="neutral"
+          class="text-black"
           variant="ghost"
           icon="i-lucide-log-out"
           :loading="loggingOut"

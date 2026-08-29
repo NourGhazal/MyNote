@@ -311,6 +311,16 @@ p {
   gap: 0.55rem;
 }
 
+.login-card input:autofill,
+.login-card input:-webkit-autofill,
+.login-card input[data-np-input-autofilled] {
+  color: white !important;
+  background-color: #1c1917 !important;
+  box-shadow: 0 0 0 1000px #1c1917 inset !important;
+  -webkit-text-fill-color: white;
+  caret-color: white;
+}
+
 .form-field label,
 .note-dialog label {
   color: var(--wine-950);

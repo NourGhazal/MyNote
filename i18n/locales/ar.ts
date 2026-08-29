@@ -33,7 +33,7 @@ export const ar = {
   },
   login: {
     eyebrow: 'مساحة خاصة لاثنين',
-    title: 'يا مرحبًا بعودتك',
+    title: 'مرحبًا بعودتك',
     intro: 'سجّل الدخول واترك كلمة جميلة لمن تحب.',
     email: 'البريد الإلكتروني',
     emailPlaceholder: "you{'@'}example.com",
@@ -48,7 +48,7 @@ export const ar = {
     genericError: 'تعذّر تسجيل دخولك. حاول مرة أخرى.'
   },
   auth: {
-    checking: 'نطمئن على مساحتك الخاصة…',
+    checking: 'نراجع مساحتك الخاصة...',
     missingProfileTitle: 'ملفك الشخصي غير جاهز بعد',
     missingProfileBody: 'يجب أن ينشئ المسؤول ملفك المطابق قبل أن تتمكن من فتح الرسائل.',
     profileErrorTitle: 'تعذّر تحميل ملفك الشخصي',
