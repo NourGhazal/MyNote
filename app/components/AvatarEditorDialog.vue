@@ -259,7 +259,7 @@ async function save(): Promise<void> {
         <p v-if="error" class="field-error" role="alert">{{ error }}</p>
 
         <footer class="note-dialog__footer">
-          <UButton type="button" color="neutral" variant="ghost" :disabled="processing" @click="close">{{ t('common.cancel') }}</UButton>
+          <UButton type="button" color="primary" variant="ghost" :disabled="processing" @click="close">{{ t('common.cancel') }}</UButton>
           <UButton color="primary" :loading="processing" :disabled="loading || processing || Boolean(error)" @click="save">
             {{ t('avatar.upload') }}
           </UButton>

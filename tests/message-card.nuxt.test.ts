@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest'
 import MessageCard from '~/components/MessageCard.vue'
 import type { MessageRecord } from '~/types/models'
 
-function message(authorId: string): MessageRecord {
+function message(authorId: string, photoURL: string | null = null): MessageRecord {
   return {
     id: 'note-1',
     authorId,
     text: 'رسالة mixed with English',
     createdAt: null,
     updatedAt: null,
-    author: { uid: authorId, userName: 'Fatma Nour', photoURL: null }
+    author: { uid: authorId, userName: 'Fatma Nour', photoURL }
   }
 }
 
@@ -38,5 +38,16 @@ describe('message presentation', () => {
     expect(wrapper.attributes('data-owner')).toBe('other')
     expect(wrapper.classes()).toContain('message-row--other')
     expect(wrapper.findAll('button')).toHaveLength(0)
+  })
+
+  it('opens an uploaded author photo', async () => {
+    const photoURL = 'https://example.com/avatar.jpg'
+    const wrapper = await mountSuspended(MessageCard, {
+      props: { message: message('bob', photoURL), currentUserId: 'alice' }
+    })
+
+    await wrapper.find('.message-card__avatar-button').trigger('click')
+    expect(document.body.querySelector<HTMLImageElement>('.avatar-viewer__image')?.src).toBe(photoURL)
+    wrapper.unmount()
   })
 })

@@ -673,6 +673,20 @@ input[data-np-input-autofilled] {
   margin-block-end: 1rem;
 }
 
+.message-card__avatar-button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.message-card__avatar-button:hover .profile-avatar,
+.message-card__avatar-button:focus-visible .profile-avatar {
+  box-shadow: 0 0 0 3px rgba(180, 84, 103, 0.3);
+}
+
 .message-card__identity {
   display: grid;
   min-width: 0;
@@ -807,6 +821,19 @@ input[data-np-input-autofilled] {
 .note-dialog__footer {
   justify-content: flex-end;
   margin-block-start: 0.3rem;
+}
+
+.avatar-viewer {
+  width: min(42rem, 100%);
+}
+
+.avatar-viewer__image {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - 10rem);
+  object-fit: contain;
+  border-radius: 0.85rem;
+  background: var(--blush);
 }
 
 .dialog-meta {

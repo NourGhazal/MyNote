@@ -27,6 +27,7 @@ export const en = {
     openUserMenu: 'Open user menu',
     messageActions: 'Actions for this note',
     profilePhoto: '{name}’s profile photo',
+    openProfilePhoto: 'Open {name}’s profile photo',
     showPassword: 'Show password',
     hidePassword: 'Hide password'
   },
@@ -125,6 +126,7 @@ export const en = {
     edited: 'edited',
     editAction: 'Edit this note',
     deleteAction: 'Delete this note',
+    profilePhotoTitle: '{name}’s profile photo',
     unknownDate: 'Date unavailable'
   },
   edit: {

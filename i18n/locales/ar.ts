@@ -30,6 +30,7 @@ export const ar = {
     openUserMenu: 'افتح قائمة المستخدم',
     messageActions: 'إجراءات هذه الرسالة',
     profilePhoto: 'صورة {name} الشخصية',
+    openProfilePhoto: 'افتح صورة {name} الشخصية',
     showPassword: 'إظهار كلمة المرور',
     hidePassword: 'إخفاء كلمة المرور'
   },
@@ -128,6 +129,7 @@ export const ar = {
     edited: 'معدّلة',
     editAction: 'تعديل هذه الرسالة',
     deleteAction: 'حذف هذه الرسالة',
+    profilePhotoTitle: 'صورة {name} الشخصية',
     unknownDate: 'التاريخ غير متاح'
   },
   edit: {
