@@ -26,7 +26,9 @@ export const en = {
     mainNavigation: 'Main navigation',
     openUserMenu: 'Open user menu',
     messageActions: 'Actions for this note',
-    profilePhoto: '{name}’s profile photo'
+    profilePhoto: '{name}’s profile photo',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password'
   },
   login: {
     eyebrow: 'A private corner for two',
@@ -65,6 +67,24 @@ export const en = {
     typeError: 'Choose a JPEG, PNG, WebP, or GIF image.',
     sizeError: 'Choose an image smaller than 5 MB.',
     uploadError: 'Your profile photo could not be updated.'
+  },
+  password: {
+    open: 'Change password',
+    title: 'Change password',
+    intro: 'Confirm your current password, then choose a new one.',
+    current: 'Current password',
+    new: 'New password',
+    confirm: 'Confirm new password',
+    submit: 'Update password',
+    changing: 'Updating…',
+    currentRequired: 'Enter your current password.',
+    newTooShort: 'Use at least 6 characters for your new password.',
+    newUnchanged: 'Choose a password different from your current one.',
+    confirmationMismatch: 'Your new passwords do not match.',
+    currentIncorrect: 'Your current password is incorrect.',
+    newTooWeak: 'Choose a stronger password.',
+    success: 'Your password was updated.',
+    error: 'Your password could not be updated. Please try again.'
   },
   composer: {
     title: 'Leave a little note',

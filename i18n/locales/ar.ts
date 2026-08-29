@@ -29,7 +29,9 @@ export const ar = {
     mainNavigation: 'التنقل الرئيسي',
     openUserMenu: 'افتح قائمة المستخدم',
     messageActions: 'إجراءات هذه الرسالة',
-    profilePhoto: 'صورة {name} الشخصية'
+    profilePhoto: 'صورة {name} الشخصية',
+    showPassword: 'إظهار كلمة المرور',
+    hidePassword: 'إخفاء كلمة المرور'
   },
   login: {
     eyebrow: 'مساحة خاصة لاثنين',
@@ -68,6 +70,24 @@ export const ar = {
     typeError: 'اختر صورة بصيغة JPEG أو PNG أو WebP أو GIF.',
     sizeError: 'اختر صورة أصغر من 5 ميجابايت.',
     uploadError: 'تعذّر تحديث صورتك الشخصية.'
+  },
+  password: {
+    open: 'تغيير كلمة المرور',
+    title: 'تغيير كلمة المرور',
+    intro: 'أدخل كلمة مرورك الحالية، ثم اختر كلمة مرور جديدة.',
+    current: 'كلمة المرور الحالية',
+    new: 'كلمة المرور الجديدة',
+    confirm: 'تأكيد كلمة المرور الجديدة',
+    submit: 'تحديث كلمة المرور',
+    changing: 'جارٍ التحديث…',
+    currentRequired: 'أدخل كلمة مرورك الحالية.',
+    newTooShort: 'استخدم 6 أحرف على الأقل لكلمة المرور الجديدة.',
+    newUnchanged: 'اختر كلمة مرور مختلفة عن الحالية.',
+    confirmationMismatch: 'كلمتا المرور الجديدتان غير متطابقتين.',
+    currentIncorrect: 'كلمة المرور الحالية غير صحيحة.',
+    newTooWeak: 'اختر كلمة مرور أقوى.',
+    success: 'تم تحديث كلمة المرور.',
+    error: 'تعذّر تحديث كلمة المرور. حاول مرة أخرى.'
   },
   composer: {
     title: 'اترك رسالة صغيرة',

@@ -1,5 +1,5 @@
 import { FirebaseError } from 'firebase/app'
-import { signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { EmailAuthProvider, reauthenticateWithCredential, signInWithEmailAndPassword, signOut, updatePassword } from 'firebase/auth'
 import { doc, getDoc, updateDoc } from 'firebase/firestore'
 import { getDownloadURL, ref as storageRef, uploadBytes } from 'firebase/storage'
 import type { AuthState, UserProfile } from '~/types/models'
@@ -110,6 +110,14 @@ export function useAuth() {
     await navigateTo('/login')
   }
 
+  async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    const user = $firebase.auth?.currentUser
+    if (!user?.email) throw new Error($firebase.configurationError ?? 'Firebase is unavailable')
+
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, currentPassword))
+    await updatePassword(user, newPassword)
+  }
+
   async function retryProfile(): Promise<void> {
     if (!state.value.userId) return
     state.value.loading = true
@@ -144,6 +152,7 @@ export function useAuth() {
     initialize,
     login,
     logout,
+    changePassword,
     retryProfile,
     updateAvatar,
     authErrorCode

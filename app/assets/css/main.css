@@ -311,9 +311,9 @@ p {
   gap: 0.55rem;
 }
 
-.login-card input:autofill,
-.login-card input:-webkit-autofill,
-.login-card input[data-np-input-autofilled] {
+input:autofill,
+input:-webkit-autofill,
+input[data-np-input-autofilled] {
   color: white !important;
   background-color: #1c1917 !important;
   box-shadow: 0 0 0 1000px #1c1917 inset !important;
@@ -813,6 +813,18 @@ p {
   min-height: 1.4rem;
 }
 
+.password-dialog__intro {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.password-dialog__form {
+  display: grid;
+  gap: 1.1rem;
+}
+
 .heart-welcome {
   position: fixed;
   z-index: 50;
@@ -876,6 +888,7 @@ p {
 
   .brand--header span:last-child,
   .profile-chip__name,
+  .header-password-label,
   .header-logout-label {
     display: none;
   }

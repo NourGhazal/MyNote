@@ -5,6 +5,7 @@ const { t } = useI18n()
 const auth = useAuth()
 const email = ref('')
 const password = ref('')
+const passwordVisible = ref(false)
 const submitting = ref(false)
 const emailError = ref('')
 const passwordError = ref('')
@@ -82,14 +83,25 @@ async function submit(): Promise<void> {
           <UInput
             id="password"
             v-model="password"
-            type="password"
+            :type="passwordVisible ? 'text' : 'password'"
             autocomplete="current-password"
             size="xl"
             icon="i-lucide-lock-keyhole"
             :placeholder="t('login.passwordPlaceholder')"
             :aria-invalid="Boolean(passwordError)"
             :aria-describedby="passwordError ? 'password-error' : undefined"
-          />
+          >
+            <template #trailing>
+              <UButton
+                type="button"
+                color="neutral"
+                variant="link"
+                :icon="passwordVisible ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+                :aria-label="t(passwordVisible ? 'a11y.hidePassword' : 'a11y.showPassword')"
+                @click="passwordVisible = !passwordVisible"
+              />
+            </template>
+          </UInput>
           <p v-if="passwordError" id="password-error" class="field-error" role="alert">{{ passwordError }}</p>
         </div>
 

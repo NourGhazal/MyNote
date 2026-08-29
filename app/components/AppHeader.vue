@@ -9,6 +9,7 @@ const auth = useAuth()
 const toast = useToast()
 const loggingOut = ref(false)
 const uploadingAvatar = ref(false)
+const passwordDialogOpen = ref(false)
 const avatarInput = useTemplateRef<HTMLInputElement>('avatarInput')
 
 async function uploadAvatar(event: Event): Promise<void> {
@@ -78,6 +79,14 @@ async function logout(): Promise<void> {
           <span class="profile-chip__name brand">{{ profile.userName }}</span>
         </div>
         <UButton
+          variant="ghost"
+          icon="i-lucide-key-round"
+          :aria-label="t('password.open')"
+          @click="passwordDialogOpen = true"
+        >
+          <span class="header-password-label">{{ t('password.open') }}</span>
+        </UButton>
+        <UButton
           class="text-black"
           variant="ghost"
           icon="i-lucide-log-out"
@@ -89,5 +98,6 @@ async function logout(): Promise<void> {
         </UButton>
       </nav>
     </div>
+    <ChangePasswordDialog :open="passwordDialogOpen" @close="passwordDialogOpen = false" />
   </header>
 </template>
