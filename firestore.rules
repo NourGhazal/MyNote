@@ -11,9 +11,9 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/Users/$(request.auth.uid));
     }
 
-    // Replace this body with membership checks when feeds become couple-specific.
     function canAccessFeed(feedId) {
-      return hasProfile() && feedId == '1f1a2560-59bf-64b0-b560-2d91472cadaf';
+      return hasProfile()
+        && get(/databases/$(database)/documents/Users/$(request.auth.uid)).data.feedId == feedId;
     }
 
     function validText(text) {

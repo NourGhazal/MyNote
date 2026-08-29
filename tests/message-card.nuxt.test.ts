@@ -10,7 +10,7 @@ function message(authorId: string, photoURL: string | null = null): MessageRecor
     text: 'رسالة mixed with English',
     createdAt: null,
     updatedAt: null,
-    author: { uid: authorId, userName: 'Fatma Nour', photoURL }
+    author: { uid: authorId, userName: 'Fatma Nour', feedId: 'couple', photoURL }
   }
 }
 

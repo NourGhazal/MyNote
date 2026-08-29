@@ -27,7 +27,6 @@ NUXT_PUBLIC_FIREBASE_PROJECT_ID=...
 NUXT_PUBLIC_FIREBASE_STORAGE_BUCKET=...
 NUXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=...
 NUXT_PUBLIC_FIREBASE_APP_ID=...
-NUXT_PUBLIC_FIREBASE_FEED_ID=shared
 ```
 
 Firebase web configuration is intentionally public and is not an authorization boundary. Authentication and `firestore.rules` enforce data access.
@@ -43,11 +42,12 @@ Firebase web configuration is intentionally public and is not an authorization b
 ```json
 {
   "userName": "Fatma",
+  "feedId": "a-unique-feed-id",
   "photoURL": "https://example.com/photo.jpg"
 }
 ```
 
-`photoURL` is optional and may be omitted. A non-empty `userName` is required. Users without a matching document are authenticated but blocked from application data and shown a localized provisioning message. Client writes to profile documents are denied, so profiles must be managed through Firebase Console or trusted administrative tooling outside this application.
+`photoURL` is optional and may be omitted. Non-empty `userName` and `feedId` values are required. Give both users who should share messages the same unguessable `feedId`. Users without a matching document are authenticated but blocked from application data and shown a localized provisioning message. Clients may only change their own `photoURL`, so the other profile fields must be managed through Firebase Console or trusted administrative tooling outside this application.
 
 Create the Firestore database, then deploy its rules and indexes:
 
@@ -57,8 +57,6 @@ npx firebase use YOUR_PROJECT_ID
 npx firebase deploy --only firestore:rules,firestore:indexes
 ```
 
-The runtime feed ID must match `canAccessFeed()` in `firestore.rules`. The default is `shared`.
-
 ## Data Model
 
 ### `Users/{uid}`
@@ -66,6 +64,7 @@ The runtime feed ID must match `canAccessFeed()` in `firestore.rules`. The defau
 | Field | Type | Required |
 | --- | --- | --- |
 | `userName` | string | yes |
+| `feedId` | string | yes |
 | `photoURL` | string | no |
 
 ### `Feeds/{feedId}/Messages/{messageId}`
@@ -81,15 +80,7 @@ The first page queries the newest 20 documents in the feed's `Messages` subcolle
 
 ## Feed Authorization
 
-`app/composables/useCurrentFeed.ts` is the only place that resolves the active feed. `app/repositories/useMessageRepository.ts` owns all message queries and writes.
-
-`canAccessFeed(feedId)` in `firestore.rules` is the isolated authorization hook. To introduce couple-specific feeds later:
-
-1. Add trusted membership data maintained outside this browser application.
-2. Change `canAccessFeed()` to verify membership.
-3. Update `useCurrentFeed()` to select an authorized feed.
-
-The message rules do not need to be rewritten. Never allow clients to grant their own membership.
+`app/composables/useCurrentFeed.ts` reads the active feed only from the logged-in user's profile. `app/repositories/useMessageRepository.ts` owns all message queries and writes. `canAccessFeed(feedId)` in `firestore.rules` independently verifies that the requested feed matches the logged-in user's `feedId`. Clients cannot change this field.
 
 ## Internationalization
 

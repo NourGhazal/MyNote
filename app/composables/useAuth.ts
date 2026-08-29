@@ -30,6 +30,7 @@ export function useAuth() {
     return {
       uid,
       userName: data.userName.trim(),
+      feedId: data.feedId.trim(),
       photoURL: data.photoURL?.trim() || null
     }
   }

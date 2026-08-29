@@ -1,6 +1,6 @@
 export function useCurrentFeed() {
-  const config = useRuntimeConfig()
-  const feedId = computed(() => config.public.firebaseFeedId.trim() || 'shared')
+  const auth = useAuth()
+  const feedId = computed(() => auth.state.value.profile?.feedId ?? '')
 
   return { feedId: readonly(feedId) }
 }

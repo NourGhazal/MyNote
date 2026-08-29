@@ -10,8 +10,7 @@ export default defineNuxtConfig({
       firebaseProjectId: '',
       firebaseStorageBucket: '',
       firebaseMessagingSenderId: '',
-      firebaseAppId: '',
-      firebaseFeedId: 'shared'
+      firebaseAppId: ''
     }
   },
   i18n: {

@@ -4,11 +4,13 @@ export function getInitials(userName: string): string {
   return parts.slice(0, 2).map(part => part[0]?.toLocaleUpperCase() ?? '').join('')
 }
 
-export function hasUsableProfile(value: unknown): value is { userName: string, photoURL?: string | null } {
+export function hasUsableProfile(value: unknown): value is { userName: string, feedId: string, photoURL?: string | null } {
   if (typeof value !== 'object' || value === null) return false
   const candidate = value as Record<string, unknown>
   return typeof candidate.userName === 'string'
     && candidate.userName.trim().length > 0
+    && typeof candidate.feedId === 'string'
+    && candidate.feedId.trim().length > 0
     && (candidate.photoURL === undefined || candidate.photoURL === null || typeof candidate.photoURL === 'string')
 }
 
