@@ -8,6 +8,7 @@ The browser communicates directly with Firebase. There are no Nuxt API routes, c
 
 - Node.js 22.12 or newer
 - npm 10 or newer
+- Python 3.10 or newer for the user provisioning script
 - A Firebase project on the Blaze or Spark plan as appropriate for your usage
 - Java 21 or newer to run Firestore emulator tests
 
@@ -35,9 +36,15 @@ Firebase web configuration is intentionally public and is not an authorization b
 
 1. Create a Firebase project and register a Web app.
 2. Open **Authentication > Sign-in method** and enable **Email/Password**.
-3. Open **Authentication > Users > Add user** to manually create each account. There is deliberately no signup UI.
-4. Copy the created user's UID.
-5. In Firestore, manually create `Users/{uid}` with this shape:
+3. Create a service account key in **Project settings > Service accounts**, store it outside the repository, and set `GOOGLE_APPLICATION_CREDENTIALS` to its path.
+4. Install the provisioning dependency and run the script. It securely prompts for both users' email, password, and optional username, creates both Auth users, and gives their profile documents one new shared `feedId`:
+
+```bash
+python -m pip install -r requirements.txt
+python create_users.py
+```
+
+The script creates each `Users/{uid}` document with this shape. It prompts for an optional username and falls back to the part of the email before `@` when left blank:
 
 ```json
 {
@@ -111,6 +118,7 @@ npm run typecheck
 npm test
 npm run test:rules
 npm run build
+python -m unittest tests/test_create_users.py
 ```
 
 `npm test` runs fast tests and skips emulator-dependent rules assertions when `FIRESTORE_EMULATOR_HOST` is absent. `npm run test:rules` starts Firestore Emulator and runs the complete suite, including authenticated, missing-profile, forged-author, feed, validation, immutable-field, and author-only mutation rules.
