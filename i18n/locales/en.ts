@@ -65,8 +65,17 @@ export const en = {
     choose: 'Choose a profile photo',
     success: 'Your profile photo was updated.',
     typeError: 'Choose a JPEG, PNG, WebP, or GIF image.',
-    sizeError: 'Choose an image smaller than 5 MB.',
-    uploadError: 'Your profile photo could not be updated.'
+    sizeError: 'Choose an image smaller than 25 MB.',
+    uploadError: 'Your profile photo could not be updated.',
+    editorTitle: 'Adjust profile photo',
+    editorBody: 'Drag the image to set the square crop, then rotate or zoom it if needed.',
+    preview: 'Profile photo crop preview',
+    dragHint: 'Drag to reposition. Use the arrow keys when the preview is focused.',
+    rotateLeft: 'Rotate left',
+    rotateRight: 'Rotate right',
+    zoom: 'Zoom',
+    upload: 'Use this photo',
+    processingError: 'This image could not be processed. Choose another one.'
   },
   password: {
     open: 'Change password',

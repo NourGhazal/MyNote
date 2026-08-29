@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { UserProfile } from '~/types/models'
-import { validateAvatarFile } from '~/utils/profile'
+import { AVATAR_SOURCE_MAX_BYTES, validateAvatarFile } from '~/utils/profile'
 
 defineProps<{ profile: UserProfile }>()
 
@@ -11,19 +11,32 @@ const loggingOut = ref(false)
 const uploadingAvatar = ref(false)
 const passwordDialogOpen = ref(false)
 const avatarInput = useTemplateRef<HTMLInputElement>('avatarInput')
+const avatarEditorOpen = ref(false)
+const avatarFile = ref<File | null>(null)
 
-async function uploadAvatar(event: Event): Promise<void> {
+function chooseAvatar(event: Event): void {
   const input = event.currentTarget as HTMLInputElement
   const file = input.files?.[0]
   input.value = ''
   if (!file) return
 
-  const validationError = validateAvatarFile(file)
+  const validationError = validateAvatarFile(file, AVATAR_SOURCE_MAX_BYTES)
   if (validationError) {
     toast.add({ title: t(`avatar.${validationError}Error`), color: 'error' })
     return
   }
 
+  avatarFile.value = file
+  avatarEditorOpen.value = true
+}
+
+function closeAvatarEditor(): void {
+  avatarEditorOpen.value = false
+  avatarFile.value = null
+}
+
+async function uploadAvatar(file: File): Promise<void> {
+  avatarEditorOpen.value = false
   uploadingAvatar.value = true
   try {
     await auth.updateAvatar(file)
@@ -32,6 +45,7 @@ async function uploadAvatar(event: Event): Promise<void> {
     toast.add({ title: t('avatar.uploadError'), color: 'error' })
   } finally {
     uploadingAvatar.value = false
+    avatarFile.value = null
   }
 }
 
@@ -74,7 +88,7 @@ async function logout(): Promise<void> {
             tabindex="-1"
             accept="image/jpeg,image/png,image/webp,image/gif"
             :aria-label="t('avatar.choose')"
-            @change="uploadAvatar"
+            @change="chooseAvatar"
           >
           <span class="profile-chip__name brand">{{ profile.userName }}</span>
         </div>
@@ -99,5 +113,6 @@ async function logout(): Promise<void> {
       </nav>
     </div>
     <ChangePasswordDialog :open="passwordDialogOpen" @close="passwordDialogOpen = false" />
+    <AvatarEditorDialog :open="avatarEditorOpen" :file="avatarFile" @close="closeAvatarEditor" @save="uploadAvatar" />
   </header>
 </template>
