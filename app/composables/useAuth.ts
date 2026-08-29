@@ -1,7 +1,7 @@
 import { FirebaseError } from 'firebase/app'
 import { EmailAuthProvider, reauthenticateWithCredential, signInWithEmailAndPassword, signOut, updatePassword } from 'firebase/auth'
 import { doc, getDoc, updateDoc } from 'firebase/firestore'
-import { getDownloadURL, ref as storageRef, uploadBytes } from 'firebase/storage'
+import { getDownloadURL, ref as storageRef, uploadBytesResumable } from 'firebase/storage'
 import type { AuthState, UserProfile } from '~/types/models'
 import { clearHeartSession, markHeartPending } from '~/utils/heart-session'
 import { hasUsableProfile } from '~/utils/profile'
@@ -133,7 +133,13 @@ export function useAuth() {
     if (!uid || !$firebase.db || !$firebase.storage) throw new Error($firebase.configurationError ?? 'Firebase is unavailable')
 
     const reference = storageRef($firebase.storage, `users/avatars/${uid}`)
-    await uploadBytes(reference, file, { contentType: file.type, cacheControl: 'no-cache' })
+    const upload = uploadBytesResumable(reference, file, { contentType: file.type, cacheControl: 'no-cache' })
+    const timeout = setTimeout(() => upload.cancel(), 5000)
+    try {
+      await upload
+    } finally {
+      clearTimeout(timeout)
+    }
     const downloadURL = await getDownloadURL(reference)
     const photoURL = `${downloadURL}${downloadURL.includes('?') ? '&' : '?'}v=${Date.now()}`
     await updateDoc(doc($firebase.db, 'Users', uid), { photoURL })
