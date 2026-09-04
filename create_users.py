@@ -47,8 +47,10 @@ def main() -> int:
         database = firestore.client()
         batch = database.batch()
         for user, email, user_name in zip(users, emails, user_names):
+            display_name = user_name or email.split("@", 1)[0]
             batch.set(database.collection("Users").document(user.uid), {
-                "userName": user_name or email.split("@", 1)[0],
+                "userName": display_name,
+                "nickName": display_name,
                 "feedId": feed_id,
             })
         batch.commit()
@@ -66,5 +68,5 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except Exception as error:
-        print(f"Provisioning failed: {error}", file=sys.stderr)
+        print(f"Provisioning failed: {error}, if this is a credintial issue other run the command with admin access or renable the file for normal system, wou might also want to run $env:GOOGLE_APPLICATION_CREDENTIALS = \"C:\path\to\service-account.json\" with the path to the json private key from firebase ", file=sys.stderr)
         raise SystemExit(1) from error

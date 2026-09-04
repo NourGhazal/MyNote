@@ -22,6 +22,7 @@ describe('profile gating', () => {
     expect(hasUsableProfile({ userName: 'Fatma' })).toBe(false)
     expect(hasUsableProfile({ userName: '   ', feedId: 'couple' })).toBe(false)
     expect(hasUsableProfile({ userName: 'Fatma', feedId: 'couple', photoURL: 42 })).toBe(false)
+    expect(hasUsableProfile({ userName: 'Fatma', nickName: 42, feedId: 'couple' })).toBe(false)
     expect(hasUsableProfile({ userName: 'Fatma', feedId: 'couple', photoURL: null })).toBe(true)
   })
 

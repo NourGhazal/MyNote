@@ -29,6 +29,16 @@ service cloud.firestore {
         && request.resource.data.photoURL.size() <= 2048;
     }
 
+    function validPartnerNicknameUpdate(userId) {
+      return hasProfile()
+        && userId != request.auth.uid
+        && resource.data.feedId == get(/databases/$(database)/documents/Users/$(request.auth.uid)).data.feedId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nickName'])
+        && request.resource.data.nickName is string
+        && request.resource.data.nickName.size() > 0
+        && request.resource.data.nickName.size() <= 50;
+    }
+
     function validNewMessage(feedId) {
       return request.resource.data.keys().hasOnly([
           'authorId', 'text', 'createdAt', 'updatedAt'
@@ -54,7 +64,7 @@ service cloud.firestore {
     match /Users/{userId} {
       allow read: if signedIn()
         && (userId == request.auth.uid || hasProfile());
-      allow update: if validProfilePhotoUpdate(userId);
+      allow update: if validProfilePhotoUpdate(userId) || validPartnerNicknameUpdate(userId);
       allow create, delete: if false;
     }
 

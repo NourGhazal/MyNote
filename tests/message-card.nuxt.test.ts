@@ -10,7 +10,7 @@ function message(authorId: string, photoURL: string | null = null): MessageRecor
     text: 'رسالة mixed with English',
     createdAt: null,
     updatedAt: null,
-    author: { uid: authorId, userName: 'Fatma Nour', feedId: 'couple', photoURL }
+    author: { uid: authorId, userName: 'Fatma Nour', nickName: 'My Love', feedId: 'couple', photoURL }
   }
 }
 
@@ -30,14 +30,22 @@ describe('message presentation', () => {
     }
   })
 
-  it('shows physical-left styling without controls for another user', async () => {
+  it('shows the nickname and lets a partner edit it inline', async () => {
     const wrapper = await mountSuspended(MessageCard, {
       props: { message: message('bob'), currentUserId: 'alice' }
     })
 
     expect(wrapper.attributes('data-owner')).toBe('other')
     expect(wrapper.classes()).toContain('message-row--other')
-    expect(wrapper.findAll('button')).toHaveLength(0)
+    expect(wrapper.find('h1').text()).toBe('My Love')
+    expect(wrapper.findAll('button')).toHaveLength(1)
+
+    await wrapper.find('button').trigger('click')
+    const input = wrapper.find('input')
+    expect(input.element.value).toBe('My Love')
+    await input.setValue('Habibi')
+    await wrapper.find('form').trigger('submit')
+    expect(wrapper.emitted('rename')?.[0]?.[1]).toBe('Habibi')
   })
 
   it('opens an uploaded author photo', async () => {

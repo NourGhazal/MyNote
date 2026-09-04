@@ -78,6 +78,13 @@ export const en = {
     upload: 'Use this photo',
     processingError: 'This image could not be processed. Choose another one.'
   },
+  nickname: {
+    editAction: 'Change {name}’s nickname',
+    input: 'Nickname',
+    invalid: 'Use a nickname between 1 and 50 characters.',
+    success: 'The nickname was updated.',
+    error: 'The nickname could not be updated.'
+  },
   password: {
     open: 'Change password',
     title: 'Change password',

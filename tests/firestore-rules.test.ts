@@ -28,8 +28,9 @@ describeWithEmulator('Firestore security rules', () => {
 
     await environment.withSecurityRulesDisabled(async (context) => {
       const db = context.firestore()
-      await setDoc(doc(db, 'Users/alice'), { userName: 'Alice', feedId: 'alice-and-bob' })
-      await setDoc(doc(db, 'Users/bob'), { userName: 'Bob', feedId: 'alice-and-bob' })
+      await setDoc(doc(db, 'Users/alice'), { userName: 'Alice', nickName: 'Alice', feedId: 'alice-and-bob' })
+      await setDoc(doc(db, 'Users/bob'), { userName: 'Bob', nickName: 'Bob', feedId: 'alice-and-bob' })
+      await setDoc(doc(db, 'Users/charlie'), { userName: 'Charlie', nickName: 'Charlie', feedId: 'another-feed' })
     })
   })
 
@@ -55,6 +56,16 @@ describeWithEmulator('Firestore security rules', () => {
     await assertSucceeds(updateDoc(doc(alice, 'Users/alice'), { photoURL: 'https://example.com/alice.jpg' }))
     await assertFails(updateDoc(doc(alice, 'Users/alice'), { userName: 'Someone else' }))
     await assertFails(updateDoc(doc(bob, 'Users/alice'), { photoURL: 'https://example.com/bob.jpg' }))
+  })
+
+  it('allows only a partner in the same feed to change a nickname', async () => {
+    const alice = environment.authenticatedContext('alice').firestore()
+
+    await assertSucceeds(updateDoc(doc(alice, 'Users/bob'), { nickName: 'My Love' }))
+    await assertFails(updateDoc(doc(alice, 'Users/alice'), { nickName: 'Me' }))
+    await assertFails(updateDoc(doc(alice, 'Users/charlie'), { nickName: 'Not my partner' }))
+    await assertFails(updateDoc(doc(alice, 'Users/bob'), { nickName: '' }))
+    await assertFails(updateDoc(doc(alice, 'Users/bob'), { nickName: 'a'.repeat(51) }))
   })
 
   it('accepts only valid messages in the feed assigned to the caller', async () => {

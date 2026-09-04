@@ -692,6 +692,13 @@ input[data-np-input-autofilled] {
   min-width: 0;
 }
 
+.nickname-editor {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-bottom: 8px;
+}
+
 .message-card__identity strong {
   overflow: hidden;
   color: var(--wine-950);

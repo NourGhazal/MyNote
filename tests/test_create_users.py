@@ -35,8 +35,8 @@ class CreateUsersTest(unittest.TestCase):
         self.assertEqual(create_user.call_count, 2)
         profiles = [call.args[1] for call in database.batch.return_value.set.call_args_list]
         self.assertEqual(profiles, [
-            {"userName": "Fatma", "feedId": "new-feed-id"},
-            {"userName": "second", "feedId": "new-feed-id"},
+            {"userName": "Fatma", "nickName": "Fatma", "feedId": "new-feed-id"},
+            {"userName": "second", "nickName": "second", "feedId": "new-feed-id"},
         ])
         database.batch.return_value.commit.assert_called_once_with()
 

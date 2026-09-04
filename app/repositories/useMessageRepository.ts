@@ -75,6 +75,7 @@ export function useMessageRepository() {
           profiles.set(snapshot.id, {
             uid: snapshot.id,
             userName: data.userName.trim(),
+            nickName: data.nickName?.trim() || data.userName.trim(),
             feedId: data.feedId.trim(),
             photoURL: data.photoURL?.trim() || null
           })

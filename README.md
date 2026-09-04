@@ -49,12 +49,13 @@ The script creates each `Users/{uid}` document with this shape. It prompts for a
 ```json
 {
   "userName": "Fatma",
+  "nickName": "Fatma",
   "feedId": "a-unique-feed-id",
   "photoURL": "https://example.com/photo.jpg"
 }
 ```
 
-`photoURL` is optional and may be omitted. Non-empty `userName` and `feedId` values are required. Give both users who should share messages the same unguessable `feedId`. Users without a matching document are authenticated but blocked from application data and shown a localized provisioning message. Clients may only change their own `photoURL`, so the other profile fields must be managed through Firebase Console or trusted administrative tooling outside this application.
+`photoURL` is optional and may be omitted. Non-empty `userName`, `nickName`, and `feedId` values are required. Give both users who should share messages the same unguessable `feedId`. Users without a matching document are authenticated but blocked from application data and shown a localized provisioning message. Clients may change their own `photoURL` and the `nickName` of another user in the same feed.
 
 Create the Firestore database, then deploy its rules and indexes:
 
@@ -71,6 +72,7 @@ npx firebase deploy --only firestore:rules,firestore:indexes
 | Field | Type | Required |
 | --- | --- | --- |
 | `userName` | string | yes |
+| `nickName` | string | yes |
 | `feedId` | string | yes |
 | `photoURL` | string | no |
 

@@ -3,6 +3,7 @@ import type { DocumentSnapshot, Timestamp } from 'firebase/firestore'
 export interface UserProfile {
   uid: string
   userName: string
+  nickName: string
   feedId: string
   photoURL: string | null
 }

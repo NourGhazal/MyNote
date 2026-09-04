@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MessageRecord } from '~/types/models'
+import type { MessageRecord, UserProfile } from '~/types/models'
 import NoteComposer from '~/components/NoteComposer.vue'
 
 const { t } = useI18n()
@@ -27,6 +27,22 @@ async function createMessage(text: string): Promise<void> {
     toast.add({ title: t('composer.error'), color: 'error' })
   } finally {
     creating.value = false
+  }
+}
+
+async function renamePartner(partner: UserProfile, value: string): Promise<void> {
+  const nickName = value.trim()
+  if (!nickName || nickName.length > 50) {
+    toast.add({ title: t('nickname.invalid'), color: 'error' })
+    return
+  }
+
+  try {
+    await auth.updatePartnerNickname(partner.uid, nickName)
+    await feed.loadInitial()
+    toast.add({ title: t('nickname.success'), color: 'success' })
+  } catch {
+    toast.add({ title: t('nickname.error'), color: 'error' })
   }
 }
 
@@ -96,6 +112,7 @@ async function confirmDialog(text?: string): Promise<void> {
             :current-user-id="auth.state.value.userId ?? ''"
             @edit="openDialog('edit', $event)"
             @delete="openDialog('delete', $event)"
+            @rename="renamePartner"
           />
         </div>
 

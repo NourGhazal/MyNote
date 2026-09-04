@@ -30,6 +30,7 @@ export function useAuth() {
     return {
       uid,
       userName: data.userName.trim(),
+      nickName: data.nickName?.trim() || data.userName.trim(),
       feedId: data.feedId.trim(),
       photoURL: data.photoURL?.trim() || null
     }
@@ -150,6 +151,11 @@ export function useAuth() {
     }
   }
 
+  async function updatePartnerNickname(uid: string, nickName: string): Promise<void> {
+    if (!$firebase.db) throw new Error($firebase.configurationError ?? 'Firebase is unavailable')
+    await updateDoc(doc($firebase.db, 'Users', uid), { nickName })
+  }
+
   function authErrorCode(error: unknown): string | null {
     return error instanceof FirebaseError ? error.code : null
   }
@@ -162,6 +168,7 @@ export function useAuth() {
     changePassword,
     retryProfile,
     updateAvatar,
+    updatePartnerNickname,
     authErrorCode
   }
 }
