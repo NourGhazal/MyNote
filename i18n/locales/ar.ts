@@ -51,7 +51,7 @@ export const ar = {
     genericError: 'تعذّر تسجيل دخولك. حاول مرة أخرى.'
   },
   auth: {
-    checking: 'نراجع مساحتك الخاصة...',
+    checking: 'نحضر مساحتك الخاصة...',
     missingProfileTitle: 'ملفك الشخصي غير جاهز بعد',
     missingProfileBody: 'يجب أن ينشئ المسؤول ملفك المطابق قبل أن تتمكن من فتح الرسائل.',
     profileErrorTitle: 'تعذّر تحميل ملفك الشخصي',
@@ -107,8 +107,8 @@ export const ar = {
     error: 'تعذّر تحديث كلمة المرور. حاول مرة أخرى.'
   },
   composer: {
-    title: 'اترك رسالة صغيرة',
-    hint: 'اكتب ما تحب أن يجده هنا.',
+    title: 'عبر عن روحك لروحك',
+    hint: 'هنا مساحتك',
     label: 'رسالتك',
     placeholder: 'خاطرة، ذكرى، أو كلمة من القلب…',
     characterCount: '{count} من {max} حرف',
@@ -121,7 +121,7 @@ export const ar = {
   },
   feed: {
     eyebrow: 'من القلب',
-    title: 'أرشيفنا الصغير',
+    title: 'ارشيف الحبايب',
     subtitle: 'كلمات تستحق أن نعود إليها، الأحدث أولًا.',
     loading: 'نجمع رسائلكما…',
     emptyTitle: 'الصفحة الأولى بانتظاركما',

@@ -616,7 +616,7 @@ input[data-np-input-autofilled] {
 .feed-heading h2 {
   margin-block-end: 0.65rem;
   font-family: "DM Serif Display", "Alexandria", serif;
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-size: clamp(1rem, 3vw, 2rem);
   font-weight: 400;
 }
 
