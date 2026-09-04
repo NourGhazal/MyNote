@@ -3,6 +3,7 @@ import { MESSAGE_MAX_LENGTH, normalizeMessageText, validateMessage } from '~/uti
 
 const emit = defineEmits<{
   submit: [text: string]
+  playHearts: []
 }>()
 
 defineProps<{ submitting: boolean }>()
@@ -16,6 +17,9 @@ function submit(): void {
   touched.value = true
   if (validateMessage(text.value)) return
   emit('submit', normalizeMessageText(text.value))
+}
+function playHearts():void{
+  emit("playHearts")
 }
 
 function clear(): void {
@@ -33,7 +37,10 @@ defineExpose({ clear })
         <p class="eyebrow">{{ t('composer.hint') }}</p>
         <h1 id="composer-title">{{ t('composer.title') }}</h1>
       </div>
-      <span class="composer-card__seal" aria-hidden="true">♥</span>
+      <UButton variant="ghost" @click="playHearts">
+        <span class="composer-card__seal" aria-hidden="true">♥</span>
+      </UButton>
+      
     </div>
 
     <form @submit.prevent="submit">

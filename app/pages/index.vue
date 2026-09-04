@@ -12,6 +12,7 @@ const activeMessage = ref<MessageRecord | null>(null)
 const dialogMode = ref<'edit' | 'delete'>('edit')
 const dialogOpen = ref(false)
 const dialogBusy = ref(false)
+const animationRunController = ref(0)
 
 onMounted(() => feed.loadInitial())
 
@@ -51,6 +52,10 @@ function openDialog(mode: 'edit' | 'delete', message: MessageRecord): void {
   activeMessage.value = message
   dialogOpen.value = true
 }
+function test(){
+ 
+  console.log(animationRunController.value)
+}
 
 async function confirmDialog(text?: string): Promise<void> {
   if (!activeMessage.value) return
@@ -74,12 +79,12 @@ async function confirmDialog(text?: string): Promise<void> {
 
 <template>
   <div class="home-page">
-    <HeartWelcome />
+    <HeartWelcome :animation-run="animationRunController" />
     <div class="home-page__glow home-page__glow--one" aria-hidden="true" />
     <div class="home-page__glow home-page__glow--two" aria-hidden="true" />
 
     <div class="home-page__content">
-      <NoteComposer ref="composer" :submitting="creating" @submit="createMessage" />
+      <NoteComposer ref="composer" :submitting="creating" @submit="createMessage" @play-hearts="()=>animationRunController++"/>
 
       <section class="feed-section" aria-labelledby="feed-title">
         <header class="feed-heading">
