@@ -7,6 +7,7 @@ import { clearHeartSession, markHeartPending } from '~/utils/heart-session'
 import { hasUsableProfile } from '~/utils/profile'
 
 let initializationPromise: Promise<void> | null = null
+const AVATAR_UPLOAD_TIMEOUT_MS = 10_000
 
 const initialState = (): AuthState => ({
   initialized: false,
@@ -136,9 +137,15 @@ export function useAuth() {
 
     const reference = storageRef($firebase.storage, `users/avatars/${uid}`)
     const upload = uploadBytesResumable(reference, file, { contentType: file.type, cacheControl: 'no-cache' })
-    const timeout = setTimeout(() => upload.cancel(), 5000)
+    let timedOut = false
+    const timeout = setTimeout(() => {
+      timedOut = upload.cancel()
+    }, AVATAR_UPLOAD_TIMEOUT_MS)
     try {
       await upload
+    } catch (error) {
+      if (timedOut) throw new Error('Avatar upload timed out after 30 seconds', { cause: error })
+      throw error
     } finally {
       clearTimeout(timeout)
     }

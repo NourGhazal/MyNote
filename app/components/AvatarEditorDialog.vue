@@ -106,17 +106,21 @@ async function loadFile(file: File): Promise<void> {
   sourceWidth.value = 0;
   sourceHeight.value = 0;
   let source: Blob = file;
+  let conversionError: unknown;
   try {
     if (HEIC_FILE.test(file.name) || /^image\/hei[cf]$/i.test(file.type)) {
-      const { default: heic2any } = await import("heic2any");
-      const converted = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
-      source = Array.isArray(converted) ? converted[0]! : converted;
+      const { heicTo } = await import("heic-to");
+      source = await heicTo({ blob: file, type: "image/jpeg", quality: 0.9 });
     }
   } catch (cause) {
     if (version !== sourceVersion) return;
-    loading.value = false;
-    error.value = cause instanceof Error ? cause.message : t("avatar.processingError");
-    return;
+    conversionError = cause;
+    console.error("[avatar] HEIC conversion failed; trying native decoding", {
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      error: cause,
+    });
   }
   if (version !== sourceVersion) return;
   const url = URL.createObjectURL(source);
@@ -131,10 +135,18 @@ async function loadFile(file: File): Promise<void> {
     await nextTick();
     draw();
   };
-  image.onerror = () => {
+  image.onerror = (event) => {
     if (sourceUrl !== url) return;
+    console.error("[avatar] Image decoding failed", {
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      convertedType: source.type,
+      conversionError,
+      event,
+    });
     loading.value = false;
-    error.value = t("avatar.processingError");
+    error.value = conversionError instanceof Error ? conversionError.message : t("avatar.processingError");
   };
   image.src = url;
 }
@@ -357,6 +369,7 @@ async function save(): Promise<void> {
               color="neutral"
               variant="soft"
               icon="i-lucide-image-up"
+              size="md"
               :disabled="processing"
               @click="chooseAnother"
             >

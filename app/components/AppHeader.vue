@@ -24,6 +24,7 @@ function chooseAvatar(event: Event): void {
   const input = event.currentTarget as HTMLInputElement
   const file = input.files?.[0]
   if (!file) return
+  console.info('[avatar] Selected image', { name: file.name, type: file.type, size: file.size, lastModified: file.lastModified })
 
   const validationError = validateAvatarFile(file, AVATAR_SOURCE_MAX_BYTES)
   if (validationError) {
@@ -47,6 +48,7 @@ async function uploadAvatar(file: File): Promise<void> {
     await auth.updateAvatar(file)
     toast.add({ title: t('avatar.success'), color: 'success' })
   } catch (error) {
+    console.error('[avatar] Upload failed', error)
     toast.add({ title: error instanceof Error ? error.message : t('avatar.uploadError'), color: 'error' })
   } finally {
     uploadingAvatar.value = false
