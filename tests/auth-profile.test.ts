@@ -26,14 +26,16 @@ describe('profile gating', () => {
     expect(hasUsableProfile({ userName: 'Fatma', feedId: 'couple', photoURL: null })).toBe(true)
   })
 
-  it('accepts only supported avatar images up to 5 MB', () => {
-    expect(validateAvatarFile({ type: 'image/jpeg', size: AVATAR_MAX_BYTES })).toBeNull()
-    expect(validateAvatarFile({ type: 'image/svg+xml', size: 100 })).toBe('type')
-    expect(validateAvatarFile({ type: 'image/png', size: AVATAR_MAX_BYTES + 1 })).toBe('size')
+  it('accepts image MIME types and common extensions up to 5 MB', () => {
+    expect(validateAvatarFile({ name: 'photo.avif', type: 'image/avif', size: AVATAR_MAX_BYTES })).toBeNull()
+    expect(validateAvatarFile({ name: 'photo.HEIC', type: '', size: 100 })).toBeNull()
+    expect(validateAvatarFile({ name: 'photo.jpg', type: 'application/octet-stream', size: 100 })).toBeNull()
+    expect(validateAvatarFile({ name: 'document.pdf', type: 'application/pdf', size: 100 })).toBe('type')
+    expect(validateAvatarFile({ name: 'photo.png', type: 'image/png', size: AVATAR_MAX_BYTES + 1 })).toBe('size')
   })
 
   it('allows larger source images for client-side avatar editing', () => {
-    expect(validateAvatarFile({ type: 'image/jpeg', size: AVATAR_MAX_BYTES + 1 }, AVATAR_SOURCE_MAX_BYTES)).toBeNull()
-    expect(validateAvatarFile({ type: 'image/jpeg', size: AVATAR_SOURCE_MAX_BYTES + 1 }, AVATAR_SOURCE_MAX_BYTES)).toBe('size')
+    expect(validateAvatarFile({ name: 'photo.jpg', type: 'image/jpeg', size: AVATAR_MAX_BYTES + 1 }, AVATAR_SOURCE_MAX_BYTES)).toBeNull()
+    expect(validateAvatarFile({ name: 'photo.jpg', type: 'image/jpeg', size: AVATAR_SOURCE_MAX_BYTES + 1 }, AVATAR_SOURCE_MAX_BYTES)).toBe('size')
   })
 })

@@ -19,6 +19,7 @@ const { t } = useI18n();
 const canvas = useTemplateRef<HTMLCanvasElement>("canvas");
 const PREVIEW_SIZE = 320;
 const OUTPUT_SIZE = 512;
+const HEIC_FILE = /\.(?:heic|heif)$/i;
 const rotation = ref(0);
 const zoom = ref(1);
 const offsetX = ref(0);
@@ -34,8 +35,10 @@ let previouslyFocused: HTMLElement | null = null;
 let pointerId: number | null = null;
 let lastPointerX = 0;
 let lastPointerY = 0;
+let sourceVersion = 0;
 
 function revokeSourceUrl(): void {
+  sourceVersion += 1;
   if (sourceUrl) URL.revokeObjectURL(sourceUrl);
   sourceUrl = null;
 }
@@ -94,14 +97,29 @@ function resetEditor(): void {
   error.value = "";
 }
 
-function loadFile(file: File): void {
+async function loadFile(file: File): Promise<void> {
   revokeSourceUrl();
+  const version = sourceVersion;
   resetEditor();
   loading.value = true;
   sourceImage = null;
   sourceWidth.value = 0;
   sourceHeight.value = 0;
-  const url = URL.createObjectURL(file);
+  let source: Blob = file;
+  try {
+    if (HEIC_FILE.test(file.name) || /^image\/hei[cf]$/i.test(file.type)) {
+      const { default: heic2any } = await import("heic2any");
+      const converted = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
+      source = Array.isArray(converted) ? converted[0]! : converted;
+    }
+  } catch (cause) {
+    if (version !== sourceVersion) return;
+    loading.value = false;
+    error.value = cause instanceof Error ? cause.message : t("avatar.processingError");
+    return;
+  }
+  if (version !== sourceVersion) return;
+  const url = URL.createObjectURL(source);
   sourceUrl = url;
   const image = new Image();
   image.onload = async () => {

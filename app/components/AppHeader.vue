@@ -14,10 +14,15 @@ const avatarInput = useTemplateRef<HTMLInputElement>('avatarInput')
 const avatarEditorOpen = ref(false)
 const avatarFile = ref<File | null>(null)
 
+function openAvatarPicker(): void {
+  if (!avatarInput.value) return
+  avatarInput.value.value = ''
+  avatarInput.value.click()
+}
+
 function chooseAvatar(event: Event): void {
   const input = event.currentTarget as HTMLInputElement
   const file = input.files?.[0]
-  input.value = ''
   if (!file) return
 
   const validationError = validateAvatarFile(file, AVATAR_SOURCE_MAX_BYTES)
@@ -76,7 +81,7 @@ async function logout(): Promise<void> {
             :class="{ 'avatar-upload--busy': uploadingAvatar }"
             :disabled="uploadingAvatar"
             :aria-label="t('avatar.open')"
-            @click="avatarInput?.click()"
+            @click="openAvatarPicker"
           >
             <ProfileAvatar :name="profile.userName" :photo-url="profile.photoURL" size="small" />
             <UIcon v-if="uploadingAvatar" name="i-lucide-loader-circle" class="avatar-upload__spinner" aria-hidden="true" />
@@ -86,7 +91,7 @@ async function logout(): Promise<void> {
             class="sr-only"
             type="file"
             tabindex="-1"
-            accept="image/jpeg,image/png,image/webp,image/gif"
+            accept="image/*,.heic,.heif"
             :aria-label="t('avatar.choose')"
             @change="chooseAvatar"
           >
@@ -113,6 +118,6 @@ async function logout(): Promise<void> {
       </nav>
     </div>
     <ChangePasswordDialog :open="passwordDialogOpen" @close="passwordDialogOpen = false" />
-    <AvatarEditorDialog :open="avatarEditorOpen" :file="avatarFile" @close="closeAvatarEditor" @choose="avatarInput?.click()" @save="uploadAvatar" />
+    <AvatarEditorDialog :open="avatarEditorOpen" :file="avatarFile" @close="closeAvatarEditor" @choose="openAvatarPicker" @save="uploadAvatar" />
   </header>
 </template>

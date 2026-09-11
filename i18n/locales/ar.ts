@@ -68,7 +68,7 @@ export const ar = {
     open: 'تغيير الصورة الشخصية',
     choose: 'اختر صورة شخصية',
     success: 'تم تحديث صورتك الشخصية.',
-    typeError: 'اختر صورة بصيغة JPEG أو PNG أو WebP أو GIF.',
+    typeError: 'اختر ملف صورة مثل JPEG أو PNG أو GIF أو WebP أو AVIF أو HEIC.',
     sizeError: 'اختر صورة أصغر من 25 ميجابايت.',
     uploadError: 'تعذّر تحديث صورتك الشخصية.',
     editorTitle: 'تعديل الصورة الشخصية',

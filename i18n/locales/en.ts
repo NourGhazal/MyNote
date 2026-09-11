@@ -65,7 +65,7 @@ export const en = {
     open: 'Change profile photo',
     choose: 'Choose a profile photo',
     success: 'Your profile photo was updated.',
-    typeError: 'Choose a JPEG, PNG, WebP, or GIF image.',
+    typeError: 'Choose an image file such as JPEG, PNG, GIF, WebP, AVIF, or HEIC.',
     sizeError: 'Choose an image smaller than 25 MB.',
     uploadError: 'Your profile photo could not be updated.',
     editorTitle: 'Adjust profile photo',

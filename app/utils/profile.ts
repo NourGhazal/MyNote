@@ -17,8 +17,9 @@ export function hasUsableProfile(value: unknown): value is { userName: string, n
 
 export const AVATAR_MAX_BYTES = 5 * 1024 * 1024
 export const AVATAR_SOURCE_MAX_BYTES = 25 * 1024 * 1024
+const AVATAR_EXTENSION = /\.(?:avif|bmp|gif|hei[cf]|ico|jfif|jpe?g|png|svg|tiff?|webp)$/i
 
-export function validateAvatarFile(file: Pick<File, 'size' | 'type'>, maxBytes = AVATAR_MAX_BYTES): 'type' | 'size' | null {
-  if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) return 'type'
+export function validateAvatarFile(file: Pick<File, 'name' | 'size' | 'type'>, maxBytes = AVATAR_MAX_BYTES): 'type' | 'size' | null {
+  if (!file.type.startsWith('image/') && !AVATAR_EXTENSION.test(file.name)) return 'type'
   return file.size > maxBytes ? 'size' : null
 }
