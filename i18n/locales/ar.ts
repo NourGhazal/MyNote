@@ -79,6 +79,7 @@ export const ar = {
     rotateRight: 'دوّر لليمين',
     zoom: 'تكبير',
     upload: 'استخدم هذه الصورة',
+    chooseAnother: 'حمّل صورة أخرى',
     processingError: 'تعذّرت معالجة هذه الصورة. اختر صورة أخرى.'
   },
   nickname: {

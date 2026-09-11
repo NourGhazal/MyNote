@@ -41,8 +41,8 @@ async function uploadAvatar(file: File): Promise<void> {
   try {
     await auth.updateAvatar(file)
     toast.add({ title: t('avatar.success'), color: 'success' })
-  } catch {
-    toast.add({ title: t('avatar.uploadError'), color: 'error' })
+  } catch (error) {
+    toast.add({ title: error instanceof Error ? error.message : t('avatar.uploadError'), color: 'error' })
   } finally {
     uploadingAvatar.value = false
     avatarFile.value = null
@@ -113,6 +113,6 @@ async function logout(): Promise<void> {
       </nav>
     </div>
     <ChangePasswordDialog :open="passwordDialogOpen" @close="passwordDialogOpen = false" />
-    <AvatarEditorDialog :open="avatarEditorOpen" :file="avatarFile" @close="closeAvatarEditor" @save="uploadAvatar" />
+    <AvatarEditorDialog :open="avatarEditorOpen" :file="avatarFile" @close="closeAvatarEditor" @choose="avatarInput?.click()" @save="uploadAvatar" />
   </header>
 </template>

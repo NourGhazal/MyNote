@@ -76,6 +76,7 @@ export const en = {
     rotateRight: 'Rotate right',
     zoom: 'Zoom',
     upload: 'Use this photo',
+    chooseAnother: 'Upload another photo',
     processingError: 'This image could not be processed. Choose another one.'
   },
   nickname: {
