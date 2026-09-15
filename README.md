@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-Copy the Firebase web app values from Firebase Console into `.env`. A dummy local `.env` and `.env.example` are included; the application displays a useful configuration state until every dummy value is replaced.
+Copy `.env.example` to `.env` and fill in the Firebase web app values from Firebase Console. `.env` is ignored by Git; the application displays a configuration state until every dummy Firebase value is replaced.
 
 ```dotenv
 NUXT_PUBLIC_FIREBASE_API_KEY=...
@@ -28,9 +28,10 @@ NUXT_PUBLIC_FIREBASE_PROJECT_ID=...
 NUXT_PUBLIC_FIREBASE_STORAGE_BUCKET=...
 NUXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=...
 NUXT_PUBLIC_FIREBASE_APP_ID=...
+NUXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY=...
 ```
 
-Firebase web configuration is intentionally public and is not an authorization boundary. Authentication and `firestore.rules` enforce data access.
+Firebase web configuration (including the API key and App Check site key) is intentionally public. Never put passwords, service-account JSON, private keys, or App Check debug tokens in `NUXT_PUBLIC_*`. Firebase Auth attaches user ID tokens to SDK requests; Firebase verifies them and applies `firestore.rules` and `storage.rules` on its servers. Knowing the web configuration grants no data access.
 
 ## Firebase Setup
 
@@ -51,19 +52,37 @@ The script creates each `Users/{uid}` document with this shape. It prompts for a
   "userName": "Fatma",
   "nickName": "Fatma",
   "feedId": "a-unique-feed-id",
-  "photoURL": "https://example.com/photo.jpg"
+  "photoURL": "gs://YOUR_STORAGE_BUCKET/users/avatars/USER_UID"
 }
 ```
 
-`photoURL` is optional and may be omitted. Non-empty `userName`, `nickName`, and `feedId` values are required. Give both users who should share messages the same unguessable `feedId`. Users without a matching document are authenticated but blocked from application data and shown a localized provisioning message. Clients may change their own `photoURL` and the `nickName` of another user in the same feed.
+`photoURL` is optional and may be omitted. It locates an avatar in this project's Storage bucket; external image hosts are not loaded. Non-empty `userName`, `nickName`, and `feedId` values are required. Give both users who should share messages the same `feedId`; authorization checks membership, not the secrecy of this ID. Users without a matching document are authenticated but blocked from application data and shown a localized provisioning message. Clients may change their own `photoURL` and the `nickName` of another user in the same feed.
 
-Create the Firestore database, then deploy its rules and indexes:
+Create the Firestore database and Storage bucket, then deploy rules and indexes:
 
 ```bash
 npx firebase login
 npx firebase use YOUR_PROJECT_ID
-npx firebase deploy --only firestore:rules,firestore:indexes
+npx firebase deploy --only firestore:rules,firestore:indexes,storage
 ```
+
+Storage rules read feed membership from the default Firestore database. On first deployment, allow the Firebase CLI to enable the cross-service permissions it requests.
+
+### App Check and production rollout
+
+1. Register the web app with [Firebase App Check using reCAPTCHA Enterprise](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider). Restrict the reCAPTCHA key to your actual app domains and set `NUXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` in the deployed app's environment. It is a public **site key**, not a secret key.
+2. Configure [Storage CORS](https://firebase.google.com/docs/storage/web/download-files#cors_configuration) for your app origins so authenticated `getBlob()` downloads work. For example, save this as `storage.cors.json`, replace the origin, then run `gcloud storage buckets update gs://YOUR_STORAGE_BUCKET --cors-file=storage.cors.json`:
+
+   ```json
+   [{ "origin": ["https://YOUR_APP_DOMAIN"], "method": ["GET"], "maxAgeSeconds": 3600 }]
+   ```
+
+3. Deploy the updated web app and both rulesets. Verify login, feed loading, avatar upload/viewing, and password changes with a provisioned account.
+4. In Firebase Console **App Check**, confirm valid request metrics and **enable enforcement** for Firestore, Storage, and Authentication (where supported by your project). Client initialization alone does not reject bots. An empty site key leaves App Check inactive; configured clients attach and refresh tokens automatically. App Check reduces abuse; it does not replace user authorization or guarantee that every bot is stopped. For local development against enforced services, use the documented [local debug provider](https://firebase.google.com/docs/app-check/web/debug-provider); never ship a debug token.
+5. **Revoke existing avatar download tokens** in Firebase Storage Console for objects under `users/avatars/` (or remove/rotate their `firebaseStorageDownloadTokens` metadata with trusted admin tooling). Old tokenized links remain usable without login until revoked, regardless of tighter rules. The updated app accepts legacy locators but downloads through the authenticated SDK, ignoring the old token; new uploads store token-free locators. Set existing objects' cache control to `private, no-store`; already downloaded copies cannot be recalled.
+6. In Google Cloud **APIs & Services > Credentials**, confirm the Firebase web API key's API restrictions cover only the [Firebase APIs the app needs](https://firebase.google.com/docs/projects/api-keys#apply-api-restrictions). Use a separate restricted key for non-Firebase APIs. Verify login/password changes after changing restrictions. In Firebase Auth, keep authorized domains limited to actual deployments.
+
+These console settings, bucket metadata, and the deployed rules are separate from this repository; passing local tests does not prove production enforcement is enabled.
 
 ## Data Model
 
@@ -123,7 +142,7 @@ npm run build
 python -m unittest tests/test_create_users.py
 ```
 
-`npm test` runs fast tests and skips emulator-dependent rules assertions when `FIRESTORE_EMULATOR_HOST` is absent. `npm run test:rules` starts Firestore Emulator and runs the complete suite, including authenticated, missing-profile, forged-author, feed, validation, immutable-field, and author-only mutation rules.
+`npm test` runs fast tests and skips rules assertions unless both `FIRESTORE_EMULATOR_HOST` and `FIREBASE_STORAGE_EMULATOR_HOST` are present. `npm run test:rules` starts Firestore and Storage emulators using a demo project and runs the security rules suite, including unauthenticated access, unprovisioned accounts, cross-feed profile/message/avatar reads, feed-filtered author queries, forged authors, validation, and author-only mutations. Avatar tests also check authenticated downloads and cleanup on logout. App Check attestation/enforcement must be verified against the configured deployment.
 
 ## Production Notes
 

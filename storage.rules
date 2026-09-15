@@ -2,9 +2,21 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
+    function hasProfile() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/Users/$(request.auth.uid));
+    }
+
+    function canReadAvatar(userId) {
+      return hasProfile()
+        && (request.auth.uid == userId
+          || firestore.get(/databases/(default)/documents/Users/$(request.auth.uid)).data.feedId
+            == firestore.get(/databases/(default)/documents/Users/$(userId)).data.feedId);
+    }
+
     match /users/avatars/{userId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null
+      allow get: if canReadAvatar(userId);
+      allow write: if hasProfile()
         && request.auth.uid == userId
         && request.resource != null
         && request.resource.size <= 5 * 1024 * 1024

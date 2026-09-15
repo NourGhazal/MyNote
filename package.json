@@ -10,7 +10,7 @@
     "postinstall": "nuxt prepare",
     "preview": "nuxt preview",
     "test": "vitest run",
-    "test:rules": "firebase emulators:exec --project mirsal-rules-test --only firestore \"npm test\"",
+    "test:rules": "firebase emulators:exec --project demo-mirsal-rules-test --only firestore,storage \"vitest run tests/firestore-rules.test.ts\"",
     "test:watch": "vitest",
     "typecheck": "nuxt typecheck"
   },

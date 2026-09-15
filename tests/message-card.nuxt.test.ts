@@ -1,7 +1,9 @@
-import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vitest'
 import MessageCard from '~/components/MessageCard.vue'
 import type { MessageRecord } from '~/types/models'
+
+mockNuxtImport('useAvatarUrl', () => (source: () => string | null | undefined) => computed(() => source() ? 'blob:authenticated-avatar' : null))
 
 function message(authorId: string, photoURL: string | null = null): MessageRecord {
   return {
@@ -55,7 +57,7 @@ describe('message presentation', () => {
     })
 
     await wrapper.find('.message-card__avatar-button').trigger('click')
-    expect(document.body.querySelector<HTMLImageElement>('.avatar-viewer__image')?.src).toBe(photoURL)
+    expect(document.body.querySelector<HTMLImageElement>('.avatar-viewer__image')?.src).toBe('blob:authenticated-avatar')
     wrapper.unmount()
   })
 })

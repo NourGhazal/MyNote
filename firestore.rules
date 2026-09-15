@@ -63,7 +63,7 @@ service cloud.firestore {
 
     match /Users/{userId} {
       allow read: if signedIn()
-        && (userId == request.auth.uid || hasProfile());
+        && (userId == request.auth.uid || canAccessFeed(resource.data.feedId));
       allow update: if validProfilePhotoUpdate(userId) || validPartnerNicknameUpdate(userId);
       allow create, delete: if false;
     }

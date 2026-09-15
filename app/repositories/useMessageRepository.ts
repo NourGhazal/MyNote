@@ -60,7 +60,7 @@ export function useMessageRepository() {
     return collection(requireDatabase(), 'Feeds', feedId, 'Messages')
   }
 
-  async function hydrateAuthors(messages: MessageRecord[]): Promise<MessageRecord[]> {
+  async function hydrateAuthors(feedId: string, messages: MessageRecord[]): Promise<MessageRecord[]> {
     const db = requireDatabase()
     const ids = [...new Set(messages.map(message => message.authorId))]
     const profiles = new Map<string, UserProfile>()
@@ -68,7 +68,7 @@ export function useMessageRepository() {
     for (let offset = 0; offset < ids.length; offset += 30) {
       const chunk = ids.slice(offset, offset + 30)
       if (chunk.length === 0) continue
-      const snapshots = await getDocs(query(collection(db, 'Users'), where(documentId(), 'in', chunk)))
+      const snapshots = await getDocs(query(collection(db, 'Users'), where('feedId', '==', feedId), where(documentId(), 'in', chunk)))
       snapshots.forEach((snapshot) => {
         const data = snapshot.data()
         if (hasUsableProfile(data)) {
@@ -92,7 +92,7 @@ export function useMessageRepository() {
       ? query(messageCollection(feedId), ...baseConstraints, startAfter(cursor), limit(PAGE_SIZE))
       : query(messageCollection(feedId), ...baseConstraints, limit(PAGE_SIZE))
     const snapshot = await getDocs(pageQuery)
-    const messages = await hydrateAuthors(snapshot.docs.map(mapMessage))
+    const messages = await hydrateAuthors(feedId, snapshot.docs.map(mapMessage))
 
     return {
       messages,
@@ -115,7 +115,7 @@ export function useMessageRepository() {
     const reference = doc(messageCollection(input.feedId), input.messageId)
     await updateDoc(reference, { text: input.text, updatedAt: serverTimestamp() })
     const snapshot = await getDoc(reference)
-    const [message] = await hydrateAuthors([mapMessage(snapshot)])
+    const [message] = await hydrateAuthors(input.feedId, [mapMessage(snapshot)])
     if (!message) throw new Error('Updated message could not be loaded')
     return message
   }

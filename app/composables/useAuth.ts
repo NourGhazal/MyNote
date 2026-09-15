@@ -1,7 +1,7 @@
 import { FirebaseError } from 'firebase/app'
 import { EmailAuthProvider, reauthenticateWithCredential, signInWithEmailAndPassword, signOut, updatePassword } from 'firebase/auth'
 import { doc, getDoc, updateDoc } from 'firebase/firestore'
-import { getDownloadURL, ref as storageRef, uploadBytesResumable } from 'firebase/storage'
+import { ref as storageRef, uploadBytesResumable } from 'firebase/storage'
 import type { AuthState, UserProfile } from '~/types/models'
 import { clearHeartSession, markHeartPending } from '~/utils/heart-session'
 import { hasUsableProfile } from '~/utils/profile'
@@ -136,8 +136,8 @@ export function useAuth() {
     if (!uid || !$firebase.db || !$firebase.storage) throw new Error($firebase.configurationError ?? 'Firebase is unavailable')
 
     const reference = storageRef($firebase.storage, `users/avatars/${uid}`)
-    const upload = uploadBytesResumable(reference, file, { contentType: file.type, cacheControl: 'no-cache' })
-    let timedOut = false
+    const upload = uploadBytesResumable(reference, file, { contentType: file.type, cacheControl: 'private, no-store' })
+     let timedOut = false
     const timeout = setTimeout(() => {
       timedOut = upload.cancel()
     }, AVATAR_UPLOAD_TIMEOUT_MS)
@@ -149,8 +149,8 @@ export function useAuth() {
     } finally {
       clearTimeout(timeout)
     }
-    const downloadURL = await getDownloadURL(reference)
-    const photoURL = `${downloadURL}${downloadURL.includes('?') ? '&' : '?'}v=${Date.now()}`
+    // Store an object locator, never a bearer-token download URL.
+    const photoURL = `https://firebasestorage.googleapis.com/v0/b/${reference.bucket}/o/${encodeURIComponent(reference.fullPath)}?v=${Date.now()}`
     await updateDoc(doc($firebase.db, 'Users', uid), { photoURL })
 
     if (state.value.userId === uid && state.value.profile) {

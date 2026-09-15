@@ -11,13 +11,14 @@ const props = withDefaults(defineProps<{
 })
 
 const { t } = useI18n()
+const avatarUrl = props.photoUrl
 </script>
 
 <template>
   <span class="profile-avatar" :class="`profile-avatar--${props.size}`">
     <img
-      v-if="props.photoUrl"
-      :src="props.photoUrl"
+      v-if="avatarUrl"
+      :src="avatarUrl"
       :alt="t('a11y.profilePhoto', { name: props.name })"
       referrerpolicy="no-referrer"
     >

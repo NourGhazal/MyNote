@@ -1,4 +1,5 @@
 import { getApp, getApps, initializeApp } from 'firebase/app'
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check'
 import { getAuth } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 import { getStorage } from 'firebase/storage'
@@ -40,6 +41,13 @@ export default defineNuxtPlugin(() => {
   }
 
   const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig)
+
+  if (config.firebaseAppCheckSiteKey) {
+    initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider(config.firebaseAppCheckSiteKey),
+      isTokenAutoRefreshEnabled: true
+    })
+  }
 
   const services: FirebaseServices = {
     app,
