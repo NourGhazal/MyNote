@@ -137,24 +137,28 @@ export function useAuth() {
 
     const reference = storageRef($firebase.storage, `users/avatars/${uid}`)
     const upload = uploadBytesResumable(reference, file, { contentType: file.type, cacheControl: 'private, no-store' })
-     let timedOut = false
+    let timedOut = false
+    let stage = 'storage-upload'
     const timeout = setTimeout(() => {
       timedOut = upload.cancel()
     }, AVATAR_UPLOAD_TIMEOUT_MS)
     try {
       await upload
+      clearTimeout(timeout)
+      stage = 'profile-update'
+      // Store an object locator, never a bearer-token download URL.
+      const photoURL = `https://firebasestorage.googleapis.com/v0/b/${reference.bucket}/o/${encodeURIComponent(reference.fullPath)}?v=${Date.now()}`
+      await updateDoc(doc($firebase.db, 'Users', uid), { photoURL })
+
+      if (state.value.userId === uid && state.value.profile) {
+        state.value.profile = { ...state.value.profile, photoURL }
+      }
     } catch (error) {
-      if (timedOut) throw new Error('Avatar upload timed out after 30 seconds', { cause: error })
+      console.error('[avatar] Server update failed', { stage, timedOut, code: error instanceof FirebaseError ? error.code : null, error })
+      if (timedOut) throw new Error(`Avatar upload timed out after ${AVATAR_UPLOAD_TIMEOUT_MS / 1000} seconds`, { cause: error })
       throw error
     } finally {
       clearTimeout(timeout)
-    }
-    // Store an object locator, never a bearer-token download URL.
-    const photoURL = `https://firebasestorage.googleapis.com/v0/b/${reference.bucket}/o/${encodeURIComponent(reference.fullPath)}?v=${Date.now()}`
-    await updateDoc(doc($firebase.db, 'Users', uid), { photoURL })
-
-    if (state.value.userId === uid && state.value.profile) {
-      state.value.profile = { ...state.value.profile, photoURL }
     }
   }
 

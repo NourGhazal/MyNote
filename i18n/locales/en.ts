@@ -68,6 +68,8 @@ export const en = {
     typeError: 'Choose an image file such as JPEG, PNG, GIF, WebP, AVIF, or HEIC.',
     sizeError: 'Choose an image smaller than 25 MB.',
     uploadError: 'Your profile photo could not be updated.',
+    readError: 'The photo could not be read from your device. Download or save a copy to your device, then select it again.',
+    emptyError: 'The selected file contains no image data.',
     editorTitle: 'Adjust profile photo',
     editorBody: 'Drag the image to set the square crop, then rotate or zoom it if needed.',
     preview: 'Profile photo crop preview',
