@@ -71,11 +71,13 @@ Storage rules read feed membership from the default Firestore database. On first
 ### App Check and production rollout
 
 1. Register the web app with [Firebase App Check using reCAPTCHA Enterprise](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider). Restrict the reCAPTCHA key to your actual app domains and set `NUXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` in the deployed app's environment. It is a public **site key**, not a secret key.
-2. Configure [Storage CORS](https://firebase.google.com/docs/storage/web/download-files#cors_configuration) for your app origins so authenticated `getBlob()` downloads work. For example, save this as `storage.cors.json`, replace the origin, then run `gcloud storage buckets update gs://YOUR_STORAGE_BUCKET --cors-file=storage.cors.json`:
+2. Configure [Storage CORS](https://firebase.google.com/docs/storage/web/download-files#cors_configuration) for authenticated `getBlob()` downloads. The checked-in `storage.cors.json` allows `https://fatmanour.de`; add any other app origins (including the port for local development) before applying it:
 
-   ```json
-   [{ "origin": ["https://YOUR_APP_DOMAIN"], "method": ["GET"], "maxAgeSeconds": 3600 }]
+   ```bash
+   gcloud storage buckets update gs://fatmanour.firebasestorage.app --cors-file=storage.cors.json
    ```
+
+   This replaces the bucket's CORS configuration. Apply it with Google Cloud CLI or upload the file to Google Cloud Shell and run the command there. Firebase rules deployment does not apply this file. CORS does not grant access to private avatars; Storage rules still authorize downloads. After applying, reload with browser caching disabled and verify the actual avatar GET response, not only its OPTIONS preflight.
 
 3. Deploy the updated web app and both rulesets. Verify login, feed loading, avatar upload/viewing, and password changes with a provisioned account.
 4. In Firebase Console **App Check**, confirm valid request metrics and **enable enforcement** for Firestore, Storage, and Authentication (where supported by your project). Client initialization alone does not reject bots. An empty site key leaves App Check inactive; configured clients attach and refresh tokens automatically. App Check reduces abuse; it does not replace user authorization or guarantee that every bot is stopped. For local development against enforced services, use the documented [local debug provider](https://firebase.google.com/docs/app-check/web/debug-provider); never ship a debug token.
