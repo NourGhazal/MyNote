@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<{
 })
 
 const { t } = useI18n()
-const avatarUrl = props.photoUrl
+const avatarUrl = useAvatarUrl(() => props.photoUrl)
 </script>
 
 <template>

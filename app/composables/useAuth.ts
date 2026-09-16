@@ -146,8 +146,8 @@ export function useAuth() {
       await upload
       clearTimeout(timeout)
       stage = 'profile-update'
-      // Store an object locator, never a bearer-token download URL.
-      const photoURL = `https://firebasestorage.googleapis.com/v0/b/${reference.bucket}/o/${encodeURIComponent(reference.fullPath)}?v=${Date.now()}`
+       // The authenticated client resolves this locator into an in-memory blob URL.
+       const photoURL = `gs://${reference.bucket}/${reference.fullPath}`
       await updateDoc(doc($firebase.db, 'Users', uid), { photoURL })
 
       if (state.value.userId === uid && state.value.profile) {

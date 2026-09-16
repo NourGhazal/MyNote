@@ -36,6 +36,7 @@ const renaming = ref(false);
 const nicknameDraft = ref("");
 const imageViewerOpen = ref(false);
 const imageViewer = useTemplateRef<HTMLElement>("imageViewer");
+const avatarUrl = useAvatarUrl(() => author.value?.photoURL);
 let previouslyFocused: HTMLElement | null = null;
 
 watch(imageViewerOpen, async (open) => {
@@ -218,7 +219,7 @@ function onImageViewerKeydown(event: KeyboardEvent): void {
           </header>
           <img
             class="avatar-viewer__image"
-            :src="author?.photoURL ?? undefined"
+            :src="avatarUrl ?? undefined"
             :alt="t('a11y.profilePhoto', { name: authorName })"
             referrerpolicy="no-referrer"
           />
