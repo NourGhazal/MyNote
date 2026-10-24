@@ -1,7 +1,7 @@
 import { decideAuthRoute } from '~/utils/auth-routing'
 
 export default defineNuxtRouteMiddleware(async (to) => {
-  if (import.meta.server) return
+  if (import.meta.server || !to.matched.length || to.path === '/katbketab') return
 
   const auth = useAuth()
   await auth.initialize()

@@ -1,9 +1,5 @@
 import type { LocaleCode } from '~/i18n/types'
-import { localeDirection, persistLocale } from '~/utils/locale'
-
-export function isLocaleCode(value: string): value is LocaleCode {
-  return value === 'ar' || value === 'en'
-}
+import { isLocaleCode, localeDirection, persistLocale } from '~/utils/locale'
 
 export function useAppLocale() {
   const { locale, setLocale } = useI18n()

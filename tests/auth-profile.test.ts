@@ -3,10 +3,13 @@ import { decideAuthRoute } from '~/utils/auth-routing'
 import { AVATAR_MAX_BYTES, AVATAR_SOURCE_MAX_BYTES, hasUsableProfile, validateAvatarFile } from '~/utils/profile'
 
 describe('authentication route decisions', () => {
-  it('protects every route except login', () => {
+  it('protects private routes while allowing login and the katbketab invitation', () => {
     expect(decideAuthRoute('/', null)).toBe('login')
     expect(decideAuthRoute('/anything', null)).toBe('login')
     expect(decideAuthRoute('/login', null)).toBe('allow')
+    expect(decideAuthRoute('/katbketab', null)).toBe('allow')
+    expect(decideAuthRoute('/katbketab', 'alice')).toBe('allow')
+    expect(decideAuthRoute('/katbketab/private', null)).toBe('login')
   })
 
   it('redirects authenticated users away from login', () => {

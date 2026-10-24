@@ -1,9 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { LocaleCode } from '~/i18n/types'
 import { ar } from '../i18n/locales/ar'
 import { en } from '../i18n/locales/en'
 import { formatLocalizedDate } from '~/composables/useLocalizedDate'
-import { localeHtmlAttributes, persistLocale } from '~/utils/locale'
+import { localeHtmlAttributes, persistLocale, readStoredLocale } from '~/utils/locale'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  localStorage.clear()
+})
 
 function keys(value: object, prefix = ''): string[] {
   return Object.entries(value).flatMap(([key, child]) => {
@@ -25,6 +30,24 @@ describe('internationalization', () => {
   it('persists a selected locale for later refreshes', () => {
     const cookie: { value: LocaleCode } = { value: 'ar' }
     persistLocale(cookie, 'en')
+    expect(cookie.value).toBe('en')
+    expect(localStorage.getItem('mirsal_locale')).toBe('en')
+    expect(readStoredLocale()).toBe('en')
+  })
+
+  it('ignores missing or unsupported stored locales', () => {
+    expect(readStoredLocale()).toBeNull()
+    localStorage.setItem('mirsal_locale', 'fr')
+    expect(readStoredLocale()).toBeNull()
+  })
+
+  it('keeps cookie persistence working when browser storage is unavailable', () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new Error('Storage blocked')
+    })
+    const cookie: { value: LocaleCode } = { value: 'ar' }
+    expect(readStoredLocale()).toBeNull()
+    expect(() => persistLocale(cookie, 'en')).not.toThrow()
     expect(cookie.value).toBe('en')
   })
 
