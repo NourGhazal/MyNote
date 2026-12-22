@@ -1,3 +1,11 @@
+<template>
+  <UApp>
+    <NuxtLayout>
+      <NuxtPage />
+    </NuxtLayout>
+  </UApp>
+</template>
+
 <script setup lang="ts">
 import { localeHtmlAttributes } from '~/utils/locale'
 
@@ -9,11 +17,3 @@ useHead(() => ({
   htmlAttrs: localeHtmlAttributes(locale.value)
 }))
 </script>
-
-<template>
-  <UApp>
-    <NuxtLayout>
-      <NuxtPage />
-    </NuxtLayout>
-  </UApp>
-</template>

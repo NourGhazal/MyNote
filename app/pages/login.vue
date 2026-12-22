@@ -1,43 +1,3 @@
-<script setup lang="ts">
-definePageMeta({ layout: false })
-
-const { t } = useI18n()
-const auth = useAuth()
-const email = ref('')
-const password = ref('')
-const passwordVisible = ref(false)
-const submitting = ref(false)
-const emailError = ref('')
-const passwordError = ref('')
-const formError = ref('')
-
-function validate(): boolean {
-  emailError.value = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) ? '' : t('login.validationEmail')
-  passwordError.value = password.value.length > 0 ? '' : t('login.validationPassword')
-  return !emailError.value && !passwordError.value
-}
-
-async function submit(): Promise<void> {
-  formError.value = ''
-  if (!validate()) return
-
-  submitting.value = true
-  try {
-    await auth.login(email.value.trim(), password.value)
-    await navigateTo('/')
-  } catch (error) {
-    const code = auth.authErrorCode(error)
-    formError.value = code === 'auth/invalid-credential' || code === 'auth/invalid-email'
-      ? t('login.invalidCredentials')
-      : code === 'auth/too-many-requests'
-        ? t('login.tooManyRequests')
-        : t('login.genericError')
-  } finally {
-    submitting.value = false
-  }
-}
-</script>
-
 <template>
   <main id="main-content" class="login-page">
     <div class="login-page__texture" aria-hidden="true" />
@@ -120,3 +80,43 @@ async function submit(): Promise<void> {
     <p class="login-footer">{{ t('brand.tagline') }}</p>
   </main>
 </template>
+
+<script setup lang="ts">
+definePageMeta({ layout: false })
+
+const { t } = useI18n()
+const auth = useAuth()
+const email = ref('')
+const password = ref('')
+const passwordVisible = ref(false)
+const submitting = ref(false)
+const emailError = ref('')
+const passwordError = ref('')
+const formError = ref('')
+
+function validate(): boolean {
+  emailError.value = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) ? '' : t('login.validationEmail')
+  passwordError.value = password.value.length > 0 ? '' : t('login.validationPassword')
+  return !emailError.value && !passwordError.value
+}
+
+async function submit(): Promise<void> {
+  formError.value = ''
+  if (!validate()) return
+
+  submitting.value = true
+  try {
+    await auth.login(email.value.trim(), password.value)
+    await navigateTo('/')
+  } catch (error) {
+    const code = auth.authErrorCode(error)
+    formError.value = code === 'auth/invalid-credential' || code === 'auth/invalid-email'
+      ? t('login.invalidCredentials')
+      : code === 'auth/too-many-requests'
+        ? t('login.tooManyRequests')
+        : t('login.genericError')
+  } finally {
+    submitting.value = false
+  }
+}
+</script>

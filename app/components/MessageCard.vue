@@ -1,92 +1,3 @@
-<script setup lang="ts">
-import type { MessageRecord } from "~/types/models";
-import { isMessageOwner } from "~/utils/message";
-
-const props = defineProps<{
-  message: MessageRecord;
-  currentUserId: string;
-}>();
-
-const emit = defineEmits<{
-  edit: [message: MessageRecord];
-  delete: [message: MessageRecord];
-  rename: [author: NonNullable<MessageRecord["author"]>, nickName: string];
-}>();
-
-const { t } = useI18n();
-const auth = useAuth();
-const { formatDate } = useLocalizedDate();
-const owned = computed(() =>
-  isMessageOwner(props.message, props.currentUserId),
-);
-const author = computed(() =>
-  owned.value
-    ? (auth.state.value.profile ?? props.message.author)
-    : props.message.author,
-);
-const authorName = computed(
-  () => author.value?.nickName ?? author.value?.userName ?? "",
-);
-const dateText = computed(() =>
-  props.message.createdAt
-    ? formatDate(props.message.createdAt.toDate())
-    : t("message.unknownDate"),
-);
-const renaming = ref(false);
-const nicknameDraft = ref("");
-const imageViewerOpen = ref(false);
-const imageViewer = useTemplateRef<HTMLElement>("imageViewer");
-const avatarUrl = useAvatarUrl(() => author.value?.photoURL);
-let previouslyFocused: HTMLElement | null = null;
-
-watch(imageViewerOpen, async (open) => {
-  if (open) {
-    previouslyFocused =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-    await nextTick();
-    imageViewer.value?.querySelector<HTMLElement>("button")?.focus();
-  } else {
-    previouslyFocused?.focus();
-  }
-});
-
-function closeImageViewer(): void {
-  imageViewerOpen.value = false;
-}
-
-function startRenaming(): void {
-  nicknameDraft.value = authorName.value;
-  renaming.value = true;
-}
-
-function confirmRename(): void {
-  const nickName = nicknameDraft.value.trim();
-  if (!author.value || !nickName || nickName.length > 50) return;
-  emit("rename", author.value, nickName);
-  renaming.value = false;
-}
-
-function onImageViewerBackdrop(event: MouseEvent): void {
-  if (event.target === event.currentTarget) closeImageViewer();
-}
-
-function onImageViewerKeydown(event: KeyboardEvent): void {
-  if (event.key === "Escape") {
-    event.preventDefault();
-    closeImageViewer();
-    return;
-  }
-  if (event.key !== "Tab" || !imageViewer.value) return;
-
-  const closeButton = imageViewer.value.querySelector<HTMLElement>("button");
-  if (!closeButton) return;
-  event.preventDefault();
-  closeButton.focus();
-}
-</script>
-
 <template>
   <article
     class="message-row"
@@ -228,3 +139,92 @@ function onImageViewerKeydown(event: KeyboardEvent): void {
     </Teleport>
   </article>
 </template>
+
+<script setup lang="ts">
+import type { MessageRecord } from "~/types/models";
+import { isMessageOwner } from "~/utils/message";
+
+const props = defineProps<{
+  message: MessageRecord;
+  currentUserId: string;
+}>();
+
+const emit = defineEmits<{
+  edit: [message: MessageRecord];
+  delete: [message: MessageRecord];
+  rename: [author: NonNullable<MessageRecord["author"]>, nickName: string];
+}>();
+
+const { t } = useI18n();
+const auth = useAuth();
+const { formatDate } = useLocalizedDate();
+const owned = computed(() =>
+  isMessageOwner(props.message, props.currentUserId),
+);
+const author = computed(() =>
+  owned.value
+    ? (auth.state.value.profile ?? props.message.author)
+    : props.message.author,
+);
+const authorName = computed(
+  () => author.value?.nickName ?? author.value?.userName ?? "",
+);
+const dateText = computed(() =>
+  props.message.createdAt
+    ? formatDate(props.message.createdAt.toDate())
+    : t("message.unknownDate"),
+);
+const renaming = ref(false);
+const nicknameDraft = ref("");
+const imageViewerOpen = ref(false);
+const imageViewer = useTemplateRef<HTMLElement>("imageViewer");
+const avatarUrl = useAvatarUrl(() => author.value?.photoURL);
+let previouslyFocused: HTMLElement | null = null;
+
+watch(imageViewerOpen, async (open) => {
+  if (open) {
+    previouslyFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    await nextTick();
+    imageViewer.value?.querySelector<HTMLElement>("button")?.focus();
+  } else {
+    previouslyFocused?.focus();
+  }
+});
+
+function closeImageViewer(): void {
+  imageViewerOpen.value = false;
+}
+
+function startRenaming(): void {
+  nicknameDraft.value = authorName.value;
+  renaming.value = true;
+}
+
+function confirmRename(): void {
+  const nickName = nicknameDraft.value.trim();
+  if (!author.value || !nickName || nickName.length > 50) return;
+  emit("rename", author.value, nickName);
+  renaming.value = false;
+}
+
+function onImageViewerBackdrop(event: MouseEvent): void {
+  if (event.target === event.currentTarget) closeImageViewer();
+}
+
+function onImageViewerKeydown(event: KeyboardEvent): void {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeImageViewer();
+    return;
+  }
+  if (event.key !== "Tab" || !imageViewer.value) return;
+
+  const closeButton = imageViewer.value.querySelector<HTMLElement>("button");
+  if (!closeButton) return;
+  event.preventDefault();
+  closeButton.focus();
+}
+</script>

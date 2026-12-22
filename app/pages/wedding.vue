@@ -1,57 +1,3 @@
-<script setup lang="ts">
-definePageMeta({ layout: false });
-
-const { t, locale } = useI18n();
-const weddingDate = "2027-01-15T18:00:00+02:00";
-const timeZone = "Africa/Cairo";
-const now = ref<number | null>(null);
-let timer: ReturnType<typeof setInterval> | undefined;
-const remainingSeconds = computed(() =>
-  now.value === null
-    ? null
-    : Math.max(0, Math.floor((Date.parse(weddingDate) - now.value) / 1000)),
-);
-const hasStarted = computed(() => now.value !== null && now.value >= Date.parse(weddingDate));
-const countdownUnits = computed(() => {
-  const seconds = remainingSeconds.value;
-  return [
-    { name: "days", value: seconds === null ? null : Math.floor(seconds / 86400) },
-    { name: "hours", value: seconds === null ? null : Math.floor(seconds / 3600) % 24 },
-    { name: "minutes", value: seconds === null ? null : Math.floor(seconds / 60) % 60 },
-    { name: "seconds", value: seconds === null ? null : seconds % 60 },
-  ];
-});
-const dateLabel = computed(() =>
-  new Intl.DateTimeFormat(locale.value, {
-    timeZone, weekday: "long", day: "numeric", month: "long", year: "numeric",
-  }).format(new Date(weddingDate)),
-);
-const timeLabel = computed(() =>
-  new Intl.DateTimeFormat(locale.value, {
-    timeZone, hour: "numeric", minute: "2-digit", hour12: true,
-  }).format(new Date(weddingDate)),
-);
-const numberFormat = computed(() => new Intl.NumberFormat(locale.value, { minimumIntegerDigits: 2 }));
-
-useHead(() => ({
-  title: `${t("weddingActual.head")}: ${t("weddingActual.nour")} ${t("weddingActual.and")} ${t("weddingActual.fatma")}`,
-  link: [{
-    key: "favicon", rel: "icon", type: "image/svg+xml",
-    href: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"%3E%3Cg fill="none" stroke="%2392876d" stroke-width="3"%3E%3Ccircle cx="12" cy="19" r="9"/%3E%3Ccircle cx="21" cy="19" r="9"/%3E%3Cpath d="m17 6 4-4 4 4-4 4Z"/%3E%3C/g%3E%3C/svg%3E',
-  }],
-  meta: [
-    { name: "description", content: t("weddingActual.invitation") },
-    { name: "theme-color", content: "#fdfcf9" },
-  ],
-}));
-
-onMounted(() => {
-  now.value = Date.now();
-  timer = setInterval(() => { now.value = Date.now(); }, 1000);
-});
-onUnmounted(() => clearInterval(timer));
-</script>
-
 <template>
   <div :lang="locale" :dir="locale === 'ar' ? 'rtl' : 'ltr'" class="wedding-page base-font min-h-dvh">
     <div class="heart-welcome" aria-hidden="true">
@@ -124,6 +70,60 @@ onUnmounted(() => clearInterval(timer));
     </main>
   </div>
 </template>
+
+<script setup lang="ts">
+definePageMeta({ layout: false });
+
+const { t, locale } = useI18n();
+const weddingDate = "2027-01-15T18:00:00+02:00";
+const timeZone = "Africa/Cairo";
+const now = ref<number | null>(null);
+let timer: ReturnType<typeof setInterval> | undefined;
+const remainingSeconds = computed(() =>
+  now.value === null
+    ? null
+    : Math.max(0, Math.floor((Date.parse(weddingDate) - now.value) / 1000)),
+);
+const hasStarted = computed(() => now.value !== null && now.value >= Date.parse(weddingDate));
+const countdownUnits = computed(() => {
+  const seconds = remainingSeconds.value;
+  return [
+    { name: "days", value: seconds === null ? null : Math.floor(seconds / 86400) },
+    { name: "hours", value: seconds === null ? null : Math.floor(seconds / 3600) % 24 },
+    { name: "minutes", value: seconds === null ? null : Math.floor(seconds / 60) % 60 },
+    { name: "seconds", value: seconds === null ? null : seconds % 60 },
+  ];
+});
+const dateLabel = computed(() =>
+  new Intl.DateTimeFormat(locale.value, {
+    timeZone, weekday: "long", day: "numeric", month: "long", year: "numeric",
+  }).format(new Date(weddingDate)),
+);
+const timeLabel = computed(() =>
+  new Intl.DateTimeFormat(locale.value, {
+    timeZone, hour: "numeric", minute: "2-digit", hour12: true,
+  }).format(new Date(weddingDate)),
+);
+const numberFormat = computed(() => new Intl.NumberFormat(locale.value, { minimumIntegerDigits: 2 }));
+
+useHead(() => ({
+  title: `${t("weddingActual.head")}: ${t("weddingActual.nour")} ${t("weddingActual.and")} ${t("weddingActual.fatma")}`,
+  link: [{
+    key: "favicon", rel: "icon", type: "image/svg+xml",
+    href: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"%3E%3Cg fill="none" stroke="%2392876d" stroke-width="3"%3E%3Ccircle cx="12" cy="19" r="9"/%3E%3Ccircle cx="21" cy="19" r="9"/%3E%3Cpath d="m17 6 4-4 4 4-4 4Z"/%3E%3C/g%3E%3C/svg%3E',
+  }],
+  meta: [
+    { name: "description", content: t("weddingActual.invitation") },
+    { name: "theme-color", content: "#fdfcf9" },
+  ],
+}));
+
+onMounted(() => {
+  now.value = Date.now();
+  timer = setInterval(() => { now.value = Date.now(); }, 1000);
+});
+onUnmounted(() => clearInterval(timer));
+</script>
 
 <style scoped>
 .wedding-page {

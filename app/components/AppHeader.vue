@@ -1,3 +1,62 @@
+<template>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <NuxtLink to="/" class="brand brand--header" :aria-label="t('brand.name')">
+        <UIcon name="i-lucide-heart" class="brand__mark" aria-hidden="true" />
+        <span>{{ t('brand.name') }}</span>
+      </NuxtLink>
+
+      <nav class="app-header__actions" :aria-label="t('a11y.mainNavigation')">
+        <LanguageSelector />
+        <div class="profile-chip">
+          <button
+            type="button"
+            class="avatar-upload"
+            :class="{ 'avatar-upload--busy': uploadingAvatar || readingAvatar }"
+            :disabled="uploadingAvatar || readingAvatar"
+            :aria-busy="uploadingAvatar || readingAvatar"
+            :aria-label="t('avatar.open')"
+            @click="openAvatarPicker"
+          >
+            <ProfileAvatar :name="profile.userName" :photo-url="profile.photoURL" size="small" />
+            <UIcon v-if="uploadingAvatar || readingAvatar" name="i-lucide-loader-circle" class="avatar-upload__spinner" aria-hidden="true" />
+          </button>
+          <input
+            ref="avatarInput"
+            class="sr-only"
+            type="file"
+            tabindex="-1"
+            accept="image/*,.heic,.heif"
+            :aria-label="t('avatar.choose')"
+            @change="chooseAvatar"
+          >
+          <span class="profile-chip__name brand">{{ profile.userName }}</span>
+        </div>
+        <UButton
+          variant="ghost"
+          icon="i-lucide-key-round"
+          :aria-label="t('password.open')"
+          @click="passwordDialogOpen = true"
+        >
+          <span class="header-password-label">{{ t('password.open') }}</span>
+        </UButton>
+        <UButton
+          class="text-black"
+          variant="ghost"
+          icon="i-lucide-log-out"
+          :loading="loggingOut"
+          :aria-label="t('common.logout')"
+          @click="logout"
+        >
+          <span class="header-logout-label">{{ t('common.logout') }}</span>
+        </UButton>
+      </nav>
+    </div>
+    <ChangePasswordDialog :open="passwordDialogOpen" @close="passwordDialogOpen = false" />
+    <AvatarEditorDialog :open="avatarEditorOpen" :file="avatarFile" @close="closeAvatarEditor" @choose="openAvatarPicker" @save="uploadAvatar" />
+  </header>
+</template>
+
 <script setup lang="ts">
 import type { UserProfile } from '~/types/models'
 import { AVATAR_SOURCE_MAX_BYTES, validateAvatarFile } from '~/utils/profile'
@@ -85,62 +144,3 @@ async function logout(): Promise<void> {
   }
 }
 </script>
-
-<template>
-  <header class="app-header">
-    <div class="app-header__inner">
-      <NuxtLink to="/" class="brand brand--header" :aria-label="t('brand.name')">
-        <UIcon name="i-lucide-heart" class="brand__mark" aria-hidden="true" />
-        <span>{{ t('brand.name') }}</span>
-      </NuxtLink>
-
-      <nav class="app-header__actions" :aria-label="t('a11y.mainNavigation')">
-        <LanguageSelector />
-        <div class="profile-chip">
-          <button
-            type="button"
-            class="avatar-upload"
-            :class="{ 'avatar-upload--busy': uploadingAvatar || readingAvatar }"
-            :disabled="uploadingAvatar || readingAvatar"
-            :aria-busy="uploadingAvatar || readingAvatar"
-            :aria-label="t('avatar.open')"
-            @click="openAvatarPicker"
-          >
-            <ProfileAvatar :name="profile.userName" :photo-url="profile.photoURL" size="small" />
-            <UIcon v-if="uploadingAvatar || readingAvatar" name="i-lucide-loader-circle" class="avatar-upload__spinner" aria-hidden="true" />
-          </button>
-          <input
-            ref="avatarInput"
-            class="sr-only"
-            type="file"
-            tabindex="-1"
-            accept="image/*,.heic,.heif"
-            :aria-label="t('avatar.choose')"
-            @change="chooseAvatar"
-          >
-          <span class="profile-chip__name brand">{{ profile.userName }}</span>
-        </div>
-        <UButton
-          variant="ghost"
-          icon="i-lucide-key-round"
-          :aria-label="t('password.open')"
-          @click="passwordDialogOpen = true"
-        >
-          <span class="header-password-label">{{ t('password.open') }}</span>
-        </UButton>
-        <UButton
-          class="text-black"
-          variant="ghost"
-          icon="i-lucide-log-out"
-          :loading="loggingOut"
-          :aria-label="t('common.logout')"
-          @click="logout"
-        >
-          <span class="header-logout-label">{{ t('common.logout') }}</span>
-        </UButton>
-      </nav>
-    </div>
-    <ChangePasswordDialog :open="passwordDialogOpen" @close="passwordDialogOpen = false" />
-    <AvatarEditorDialog :open="avatarEditorOpen" :file="avatarFile" @close="closeAvatarEditor" @choose="openAvatarPicker" @save="uploadAvatar" />
-  </header>
-</template>

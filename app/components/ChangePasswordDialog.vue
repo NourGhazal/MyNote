@@ -1,3 +1,81 @@
+<template>
+  <Teleport to="body">
+    <div v-if="open" class="dialog-backdrop" @mousedown="onBackdrop">
+      <section
+        ref="dialog"
+        class="note-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="change-password-title"
+        tabindex="-1"
+        @keydown="onKeydown"
+      >
+        <header class="note-dialog__header">
+          <h2 id="change-password-title">{{ t('password.title') }}</h2>
+          <UButton color="neutral" variant="ghost" icon="i-lucide-x" :aria-label="t('common.close')" :disabled="busy" @click="close" />
+        </header>
+
+        <p class="password-dialog__intro">{{ t('password.intro') }}</p>
+        <form class="password-dialog__form" @submit.prevent="submit">
+          <div class="form-field">
+            <label for="current-password">{{ t('password.current') }}</label>
+            <UInput id="current-password" v-model="currentPassword" :type="currentPasswordVisible ? 'text' : 'password'" autocomplete="current-password" :disabled="busy">
+              <template #trailing>
+                <UButton
+                  type="button"
+                  color="neutral"
+                  variant="link"
+                  :icon="currentPasswordVisible ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+                  :aria-label="t(currentPasswordVisible ? 'a11y.hidePassword' : 'a11y.showPassword')"
+                  @click="currentPasswordVisible = !currentPasswordVisible"
+                />
+              </template>
+            </UInput>
+          </div>
+          <div class="form-field">
+            <label for="new-password">{{ t('password.new') }}</label>
+            <UInput id="new-password" v-model="newPassword" :type="newPasswordVisible ? 'text' : 'password'" autocomplete="new-password" :disabled="busy">
+              <template #trailing>
+                <UButton
+                  type="button"
+                  color="neutral"
+                  variant="link"
+                  :icon="newPasswordVisible ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+                  :aria-label="t(newPasswordVisible ? 'a11y.hidePassword' : 'a11y.showPassword')"
+                  @click="newPasswordVisible = !newPasswordVisible"
+                />
+              </template>
+            </UInput>
+          </div>
+          <div class="form-field">
+            <label for="confirm-password">{{ t('password.confirm') }}</label>
+            <UInput id="confirm-password" v-model="confirmation" :type="newPasswordVisible ? 'text' : 'password'" autocomplete="new-password" :disabled="busy">
+              <template #trailing>
+                <UButton
+                  type="button"
+                  color="neutral"
+                  variant="link"
+                  :icon="newPasswordVisible ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+                  :aria-label="t(newPasswordVisible ? 'a11y.hidePassword' : 'a11y.showPassword')"
+                  @click="newPasswordVisible = !newPasswordVisible"
+                />
+              </template>
+            </UInput>
+          </div>
+          <p v-if="error" id="change-password-error" class="field-error" role="alert">{{ error }}</p>
+
+          <footer class="note-dialog__footer">
+            <UButton type="button" color="primary" variant="ghost" :disabled="busy" @click="close">{{ t('common.cancel') }}</UButton>
+            <UButton type="submit" color="primary" :loading="busy" :disabled="busy">
+              {{ busy ? t('password.changing') : t('password.submit') }}
+            </UButton>
+          </footer>
+        </form>
+      </section>
+    </div>
+  </Teleport>
+</template>
+
 <script setup lang="ts">
 import { validatePasswordChange } from '~/utils/password'
 
@@ -88,81 +166,3 @@ async function submit(): Promise<void> {
   }
 }
 </script>
-
-<template>
-  <Teleport to="body">
-    <div v-if="open" class="dialog-backdrop" @mousedown="onBackdrop">
-      <section
-        ref="dialog"
-        class="note-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="change-password-title"
-        tabindex="-1"
-        @keydown="onKeydown"
-      >
-        <header class="note-dialog__header">
-          <h2 id="change-password-title">{{ t('password.title') }}</h2>
-          <UButton color="neutral" variant="ghost" icon="i-lucide-x" :aria-label="t('common.close')" :disabled="busy" @click="close" />
-        </header>
-
-        <p class="password-dialog__intro">{{ t('password.intro') }}</p>
-        <form class="password-dialog__form" @submit.prevent="submit">
-          <div class="form-field">
-            <label for="current-password">{{ t('password.current') }}</label>
-            <UInput id="current-password" v-model="currentPassword" :type="currentPasswordVisible ? 'text' : 'password'" autocomplete="current-password" :disabled="busy">
-              <template #trailing>
-                <UButton
-                  type="button"
-                  color="neutral"
-                  variant="link"
-                  :icon="currentPasswordVisible ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-                  :aria-label="t(currentPasswordVisible ? 'a11y.hidePassword' : 'a11y.showPassword')"
-                  @click="currentPasswordVisible = !currentPasswordVisible"
-                />
-              </template>
-            </UInput>
-          </div>
-          <div class="form-field">
-            <label for="new-password">{{ t('password.new') }}</label>
-            <UInput id="new-password" v-model="newPassword" :type="newPasswordVisible ? 'text' : 'password'" autocomplete="new-password" :disabled="busy">
-              <template #trailing>
-                <UButton
-                  type="button"
-                  color="neutral"
-                  variant="link"
-                  :icon="newPasswordVisible ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-                  :aria-label="t(newPasswordVisible ? 'a11y.hidePassword' : 'a11y.showPassword')"
-                  @click="newPasswordVisible = !newPasswordVisible"
-                />
-              </template>
-            </UInput>
-          </div>
-          <div class="form-field">
-            <label for="confirm-password">{{ t('password.confirm') }}</label>
-            <UInput id="confirm-password" v-model="confirmation" :type="newPasswordVisible ? 'text' : 'password'" autocomplete="new-password" :disabled="busy">
-              <template #trailing>
-                <UButton
-                  type="button"
-                  color="neutral"
-                  variant="link"
-                  :icon="newPasswordVisible ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-                  :aria-label="t(newPasswordVisible ? 'a11y.hidePassword' : 'a11y.showPassword')"
-                  @click="newPasswordVisible = !newPasswordVisible"
-                />
-              </template>
-            </UInput>
-          </div>
-          <p v-if="error" id="change-password-error" class="field-error" role="alert">{{ error }}</p>
-
-          <footer class="note-dialog__footer">
-            <UButton type="button" color="primary" variant="ghost" :disabled="busy" @click="close">{{ t('common.cancel') }}</UButton>
-            <UButton type="submit" color="primary" :loading="busy" :disabled="busy">
-              {{ busy ? t('password.changing') : t('password.submit') }}
-            </UButton>
-          </footer>
-        </form>
-      </section>
-    </div>
-  </Teleport>
-</template>

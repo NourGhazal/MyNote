@@ -1,19 +1,3 @@
-<script setup lang="ts">
-import type { NuxtError } from '#app'
-import { localeHtmlAttributes } from '~/utils/locale'
-
-const props = defineProps<{ error: NuxtError }>()
-const { t } = useI18n()
-const { locale } = useAppLocale()
-const messageKey = computed(() => props.error.statusCode === 404 ? 'notFound' : 'error')
-
-useHead(() => ({
-  title: `${t(`${messageKey.value}.title`)} · ${t('brand.name')}`,
-  htmlAttrs: localeHtmlAttributes(locale.value),
-  meta: [{ name: 'robots', content: 'noindex' }]
-}))
-</script>
-
 <template>
   <UApp>
     <div class="login-page">
@@ -49,6 +33,22 @@ useHead(() => ({
     </div>
   </UApp>
 </template>
+
+<script setup lang="ts">
+import type { NuxtError } from '#app'
+import { localeHtmlAttributes } from '~/utils/locale'
+
+const props = defineProps<{ error: NuxtError }>()
+const { t } = useI18n()
+const { locale } = useAppLocale()
+const messageKey = computed(() => props.error.statusCode === 404 ? 'notFound' : 'error')
+
+useHead(() => ({
+  title: `${t(`${messageKey.value}.title`)} · ${t('brand.name')}`,
+  htmlAttrs: localeHtmlAttributes(locale.value),
+  meta: [{ name: 'robots', content: 'noindex' }]
+}))
+</script>
 
 <style scoped>
 .error-page {

@@ -1,35 +1,3 @@
-<script setup lang="ts">
-import { MESSAGE_MAX_LENGTH, normalizeMessageText, validateMessage } from '~/utils/message'
-
-const emit = defineEmits<{
-  submit: [text: string]
-  playHearts: []
-}>()
-
-defineProps<{ submitting: boolean }>()
-
-const { t } = useI18n()
-const text = ref('')
-const touched = ref(false)
-const errorKey = computed(() => touched.value ? validateMessage(text.value) : null)
-
-function submit(): void {
-  touched.value = true
-  if (validateMessage(text.value)) return
-  emit('submit', normalizeMessageText(text.value))
-}
-function playHearts():void{
-  emit("playHearts")
-}
-
-function clear(): void {
-  text.value = ''
-  touched.value = false
-}
-
-defineExpose({ clear })
-</script>
-
 <template>
   <section class="composer-card" aria-labelledby="composer-title">
     <div class="composer-card__heading">
@@ -73,3 +41,35 @@ defineExpose({ clear })
     </form>
   </section>
 </template>
+
+<script setup lang="ts">
+import { MESSAGE_MAX_LENGTH, normalizeMessageText, validateMessage } from '~/utils/message'
+
+const emit = defineEmits<{
+  submit: [text: string]
+  playHearts: []
+}>()
+
+defineProps<{ submitting: boolean }>()
+
+const { t } = useI18n()
+const text = ref('')
+const touched = ref(false)
+const errorKey = computed(() => touched.value ? validateMessage(text.value) : null)
+
+function submit(): void {
+  touched.value = true
+  if (validateMessage(text.value)) return
+  emit('submit', normalizeMessageText(text.value))
+}
+function playHearts():void{
+  emit("playHearts")
+}
+
+function clear(): void {
+  text.value = ''
+  touched.value = false
+}
+
+defineExpose({ clear })
+</script>

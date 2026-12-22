@@ -1,3 +1,112 @@
+<template>
+  <Teleport to="body">
+    <div v-if="open" class="dialog-backdrop" @mousedown="onBackdrop">
+      <section
+        class="note-dialog avatar-editor"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="avatar-editor-title"
+        @keydown="onKeydown"
+      >
+        <header class="note-dialog__header">
+          <h2 id="avatar-editor-title">{{ t("avatar.editorTitle") }}</h2>
+          <UButton
+            color="neutral"
+            variant="ghost"
+            icon="i-lucide-x"
+            :aria-label="t('common.close')"
+            :disabled="processing"
+            @click="close"
+          />
+        </header>
+
+        <p class="avatar-editor__intro">{{ t("avatar.editorBody") }}</p>
+        <p v-if="loading" class="avatar-editor__loading" aria-live="polite">
+          {{ t("common.loading") }}
+        </p>
+        <canvas
+          ref="canvas"
+          class="avatar-editor__canvas"
+          :class="{ 'avatar-editor__canvas--loading': loading }"
+          :width="PREVIEW_SIZE"
+          :height="PREVIEW_SIZE"
+          tabindex="0"
+          :aria-label="t('avatar.preview')"
+          @pointerdown="onPointerDown"
+          @pointermove="onPointerMove"
+          @pointerup="onPointerUp"
+          @pointercancel="onPointerUp"
+          @keydown="onCanvasKeydown"
+        />
+        <p class="avatar-editor__hint">{{ t("avatar.dragHint") }}</p>
+
+        <div class="avatar-editor__controls">
+          <UButton
+            color="neutral"
+            variant="soft"
+            icon="i-lucide-rotate-ccw"
+            :aria-label="t('avatar.rotateLeft')"
+            :disabled="loading || processing"
+            @click="rotate(-90)"
+          />
+          <label class="avatar-editor__zoom">
+            <span>{{ t("avatar.zoom") }}</span>
+            <input
+              v-model.number="zoom"
+              type="range"
+              min="1"
+              max="3"
+              step="0.05"
+              :disabled="loading || processing"
+            />
+          </label>
+          <UButton
+            color="neutral"
+            variant="soft"
+            icon="i-lucide-rotate-cw"
+            :aria-label="t('avatar.rotateRight')"
+            :disabled="loading || processing"
+            @click="rotate(90)"
+          />
+        </div>
+        <p v-if="error" class="field-error" role="alert">{{ error }}</p>
+
+        <footer class="note-dialog__footer">
+          <div class="flex gap-4">
+            <UButton
+              color="primary"
+              :loading="processing"
+              :disabled="loading || processing || Boolean(error)"
+              @click="save"
+            >
+              {{ t("avatar.upload") }}
+            </UButton>
+            <UButton
+              type="button"
+              color="neutral"
+              variant="soft"
+              icon="i-lucide-image-up"
+              size="md"
+              :disabled="processing"
+              @click="chooseAnother"
+            >
+              {{ t("avatar.chooseAnother") }}
+            </UButton>
+          </div>
+          <UButton
+            type="button"
+            color="primary"
+            variant="ghost"
+            :disabled="processing"
+            @click="close"
+            >{{ t("common.cancel") }}</UButton
+          >
+        </footer>
+      </section>
+    </div>
+  </Teleport>
+</template>
+
 <script setup lang="ts">
 import {
   getAvatarCropBounds,
@@ -280,112 +389,3 @@ async function save(): Promise<void> {
   }
 }
 </script>
-
-<template>
-  <Teleport to="body">
-    <div v-if="open" class="dialog-backdrop" @mousedown="onBackdrop">
-      <section
-        class="note-dialog avatar-editor"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="avatar-editor-title"
-        @keydown="onKeydown"
-      >
-        <header class="note-dialog__header">
-          <h2 id="avatar-editor-title">{{ t("avatar.editorTitle") }}</h2>
-          <UButton
-            color="neutral"
-            variant="ghost"
-            icon="i-lucide-x"
-            :aria-label="t('common.close')"
-            :disabled="processing"
-            @click="close"
-          />
-        </header>
-
-        <p class="avatar-editor__intro">{{ t("avatar.editorBody") }}</p>
-        <p v-if="loading" class="avatar-editor__loading" aria-live="polite">
-          {{ t("common.loading") }}
-        </p>
-        <canvas
-          ref="canvas"
-          class="avatar-editor__canvas"
-          :class="{ 'avatar-editor__canvas--loading': loading }"
-          :width="PREVIEW_SIZE"
-          :height="PREVIEW_SIZE"
-          tabindex="0"
-          :aria-label="t('avatar.preview')"
-          @pointerdown="onPointerDown"
-          @pointermove="onPointerMove"
-          @pointerup="onPointerUp"
-          @pointercancel="onPointerUp"
-          @keydown="onCanvasKeydown"
-        />
-        <p class="avatar-editor__hint">{{ t("avatar.dragHint") }}</p>
-
-        <div class="avatar-editor__controls">
-          <UButton
-            color="neutral"
-            variant="soft"
-            icon="i-lucide-rotate-ccw"
-            :aria-label="t('avatar.rotateLeft')"
-            :disabled="loading || processing"
-            @click="rotate(-90)"
-          />
-          <label class="avatar-editor__zoom">
-            <span>{{ t("avatar.zoom") }}</span>
-            <input
-              v-model.number="zoom"
-              type="range"
-              min="1"
-              max="3"
-              step="0.05"
-              :disabled="loading || processing"
-            />
-          </label>
-          <UButton
-            color="neutral"
-            variant="soft"
-            icon="i-lucide-rotate-cw"
-            :aria-label="t('avatar.rotateRight')"
-            :disabled="loading || processing"
-            @click="rotate(90)"
-          />
-        </div>
-        <p v-if="error" class="field-error" role="alert">{{ error }}</p>
-
-        <footer class="note-dialog__footer">
-          <div class="flex gap-4">
-            <UButton
-              color="primary"
-              :loading="processing"
-              :disabled="loading || processing || Boolean(error)"
-              @click="save"
-            >
-              {{ t("avatar.upload") }}
-            </UButton>
-            <UButton
-              type="button"
-              color="neutral"
-              variant="soft"
-              icon="i-lucide-image-up"
-              size="md"
-              :disabled="processing"
-              @click="chooseAnother"
-            >
-              {{ t("avatar.chooseAnother") }}
-            </UButton>
-          </div>
-          <UButton
-            type="button"
-            color="primary"
-            variant="ghost"
-            :disabled="processing"
-            @click="close"
-            >{{ t("common.cancel") }}</UButton
-          >
-        </footer>
-      </section>
-    </div>
-  </Teleport>
-</template>

@@ -1,11 +1,3 @@
-<script setup lang="ts">
-const { t } = useI18n()
-const auth = useAuth()
-const { $firebase } = useNuxtApp()
-
-onMounted(() => auth.initialize())
-</script>
-
 <template>
   <div class="app-shell">
     <a class="skip-link" href="#main-content">{{ t('a11y.skipToContent') }}</a>
@@ -62,3 +54,11 @@ onMounted(() => auth.initialize())
     </ClientOnly>
   </div>
 </template>
+
+<script setup lang="ts">
+const { t } = useI18n()
+const auth = useAuth()
+const { $firebase } = useNuxtApp()
+
+onMounted(() => auth.initialize())
+</script>
