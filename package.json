@@ -17,12 +17,12 @@
   "dependencies": {
     "@nuxt/ui": "^4.11.0",
     "@nuxtjs/i18n": "^10.6.0",
-    "firebase": "^12.18.0",
+    "firebase": "^13.5.1",
     "heic-to": "^1.5.2",
     "nuxt": "^4.5.2"
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "^5.0.0",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@nuxt/eslint": "^1.15.2",
     "@nuxt/test-utils": "^4.1.0",
     "@vue/test-utils": "^2.4.6",
